@@ -246,9 +246,9 @@ section{position:relative}@media(max-width:760px){section{position:sticky}#ancho
 <div class="row"><b id="libraryTitle">我的方案</b><i></i><button id="closeLibrary">关闭</button></div>
 <details id="cloud"><summary id="cloudLabel">云端方案 · 未连接</summary>
 <fieldset id="cloudControls">
-<p>连接后，命名保存会同时写入本机和云端。草稿、独立表单和本机删除操作不会同步。刷新页面后需重新连接。</p>
+<p>连接后，命名保存会同时写入本机和云端。草稿、独立表单和本机删除操作不会同步。本浏览器会记住密钥并自动连接。请仅在私人设备上使用。</p>
 <form class="row" id="cloudLogin"><input id="cloudKey" type="password" aria-label="私人访问密钥" placeholder="私人访问密钥" required autocomplete="off"><button class="primary">连接</button></form>
-<div id="cloudActions" class="actions" hidden><button id="uploadLocal">上传本机方案</button><button id="refreshCloud">刷新列表</button><button id="disconnect">断开</button></div>
+<div id="cloudActions" class="actions" hidden><button id="uploadLocal">上传本机方案</button><button id="refreshCloud">刷新列表</button><button id="disconnect">断开并忘记密钥</button></div>
 <p id="cloudStatus" role="status"></p><div id="cloudRows"></div>
 </fieldset></details>
 <b>本机方案</b>
@@ -3390,10 +3390,11 @@ $('planName').value=activeName;$('feedback').textContent=$('autosaved').textCont
 showLibrary();library.showModal();$('planName').select()
 }
 $('closeLibrary').onclick=()=>library.close()
-// 密钥只活在当前页面，不能随 JSON 备份或本地草稿带走。测试地址仅供本机联调。
+// 密钥独立于方案、草稿和导出文件。只在指定站点自动连接，避免本地文件误用线上密钥。
 const cloudEndpoint=location.origin==='http://127.0.0.1:8096'?'http://127.0.0.1:8796/plans':
  location.origin==='https://owee2008.github.io'?'https://fangcun-plans.owee2008.workers.dev/plans':''
 if(!cloudEndpoint)$('cloud').hidden=true
+const cloudKeyStore=prefix+'cloudKey'
 let cloudKey='',cloudVersion=0
 const cloudStatus=$('cloudStatus')
 async function cloudRequest(body,key=cloudKey){
@@ -3403,7 +3404,10 @@ response=await fetch(cloudEndpoint,{method:'POST',redirect:'error',credentials:'
  headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
  body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
 }catch{throw Error('连接中断，请刷新云端列表核对结果。')}
-if(response.status===401)throw Error('访问密钥无效，请重新连接。')
+if(response.status===401){
+if(key===cloudKey||key===storedKey())forgetCloud()
+throw Error('访问密钥无效，请重新连接。')
+}
 if(response.status===409)throw Object.assign(Error('云端已有同名方案或更新的版本。请另存新名称，或加载云端版本后再编辑。'),{status:409})
 if(response.status===413)throw Error('单个方案超过云端大小限制。')
 if(!response.ok)throw Error('云端请求失败，请稍后重试。')
@@ -3440,35 +3444,79 @@ $('cloudRows').append(row)
 }
 function setConnection(key){
 cloudKey=key
+$('uploadLocal').hidden=false
+$('refreshCloud').textContent='刷新列表'
 $('cloudKey').value=''
 $('cloudLogin').hidden=!!key
 $('cloudActions').hidden=!key
 $('cloudLabel').textContent=key?'云端方案 · 已连接':'云端方案 · 未连接'
 $('saveForm').querySelector('button').textContent=key?'保存到本机和云端':'保存当前方案'
 }
-$('cloudLogin').onsubmit=e=>{
-e.preventDefault()
-cloudTask(async()=>{
-let key=$('cloudKey').value.trim()
+function storedKey(){
+try{return localStorage.getItem(cloudKeyStore)||''}catch{return ''}
+}
+function forgetCloud(){
+setConnection('');renderCloud([])
+try{localStorage.removeItem(cloudKeyStore)}
+catch{throw Error('已断开，无法清除密钥，请检查浏览器存储权限。')}
+}
+function connectCloud(key,auto=false){
+return cloudTask(async()=>{
 $('cloudKey').value=''
-if(key.startsWith('{')){
+if(!auto&&key.startsWith('{')){
 try{key=JSON.parse(key).PLAN_KEY}catch{return '密钥文件格式不正确。'}
 }
-if(typeof key!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(key))return '请粘贴完整的私人访问密钥。'
+if(typeof key!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(key)){
+if(auto)forgetCloud()
+return '请粘贴完整的私人访问密钥。'
+}
 let {plans}=await cloudRequest({action:'list'},key)
+// 另一标签页可能在等待响应时点了“忘记”，自动连接不能重新写回旧密钥。
+if(auto&&storedKey()!==key)return '已取消自动连接。'
 setConnection(key);renderCloud(plans)
+if(!auto){
+try{localStorage.setItem(cloudKeyStore,key)}
+catch{return '已连接，但浏览器未能记住密钥。下次打开需重新输入。'}
+}
 return '已连接，共 '+plans.length+' 个云端方案。'
 })
 }
-$('disconnect').onclick=()=>{
-setConnection('');renderCloud([])
-cloudStatus.textContent='已断开，接下来只保存到本机。'
+function autoConnect(){
+if(!cloudEndpoint||cloudKey)return
+let key=storedKey()
+if(!key)return
+$('cloudLabel').textContent='云端方案 · 连接中…'
+$('cloudLogin').hidden=true
+$('cloudActions').hidden=false
+$('uploadLocal').hidden=true
+$('refreshCloud').textContent='重试连接'
+connectCloud(key,true).then(()=>{
+if(!cloudKey&&storedKey())$('cloudLabel').textContent='云端方案 · 连接失败'
+})
 }
-$('refreshCloud').onclick=()=>cloudTask(async()=>{
+$('cloudLogin').onsubmit=e=>{
+e.preventDefault()
+connectCloud($('cloudKey').value.trim())
+}
+$('disconnect').onclick=()=>{
+try{forgetCloud();cloudStatus.textContent='已断开并忘记密钥，接下来只保存到本机。'}
+catch(error){cloudStatus.textContent=error.message}
+}
+window.addEventListener('online',autoConnect)
+window.addEventListener('storage',e=>{
+if(cloudEndpoint&&(e.key===cloudKeyStore||e.key===null)&&!storedKey()){
+setConnection('');renderCloud([])
+cloudStatus.textContent='其他标签页已清除密钥。'
+}
+})
+$('refreshCloud').onclick=()=>{
+if(!cloudKey)return autoConnect()
+cloudTask(async()=>{
 let {plans}=await cloudRequest({action:'list'})
 renderCloud(plans)
 return '共 '+plans.length+' 个云端方案。'
 })
+}
 $('uploadLocal').onclick=()=>cloudTask(async()=>{
 let keys=Object.keys(localStorage).filter(k=>k.startsWith(planPrefix))
 if(!keys.length)return '没有可上传的本机方案。'
@@ -3528,4 +3576,5 @@ if(field?.matches('article input[type=number]')&&field.validity.valid&&field.val
 autosave()
 })
 start()
+autoConnect()
 </script></html>
