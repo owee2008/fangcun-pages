@@ -32,6 +32,13 @@ nav{padding:10px 16px 0}#viewbar .active{background:#126854;color:white}
 #autosaved{max-width:175px}#saveForm{margin:18px 0 8px}#saveForm input{margin:0;flex:1}
 #transferList{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32dvh;overflow:auto;background:#f1f7f4;padding:12px;border-radius:10px;line-height:1.8}
 #transferInfo{white-space:pre-line}#replaceOption{color:#a1432f;font-size:14px}#replaceStudio{display:inline;width:auto;margin-right:6px}
+#cloud{background:#f2f8f5;border-radius:12px;padding:12px;margin:14px 0}
+#cloud summary{font-size:14px;font-weight:600;color:var(--green)}
+#cloudControls{border:0;padding:0;margin:0;min-width:0}
+#cloudControls [hidden]{display:none}
+#cloudKey{flex:1;margin:0}#cloudStatus{margin:8px 0 0;color:#285949}
+#cloudRows{max-height:30dvh;overflow:auto}#cloudRows button:last-child{color:var(--green)}
+#cloudActions{flex-wrap:wrap}#cloudActions button{padding:8px;flex:auto}
 #feedback{color:#126854;overflow-wrap:anywhere}#savedRows{max-height:43dvh;overflow:auto;font-size:13px}
 .entry{border-top:1px solid var(--line);padding:14px 0}.entry div{flex:1;min-width:0;overflow-wrap:anywhere}
 .entry small{display:block;margin-top:5px}.entry button:last-child{color:#a1432f}
@@ -237,12 +244,20 @@ section{position:relative}@media(max-width:760px){section{position:sticky}#ancho
 </form></dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="row"><b id="libraryTitle">我的方案</b><i></i><button id="closeLibrary">关闭</button></div>
+<details id="cloud"><summary id="cloudLabel">云端方案 · 未连接</summary>
+<fieldset id="cloudControls">
+<p>连接后，命名保存会同时写入本机和云端。草稿、独立表单和本机删除操作不会同步。刷新页面后需重新连接。</p>
+<form class="row" id="cloudLogin"><input id="cloudKey" type="password" aria-label="私人访问密钥" placeholder="私人访问密钥" required autocomplete="off"><button class="primary">连接</button></form>
+<div id="cloudActions" class="actions" hidden><button id="uploadLocal">上传本机方案</button><button id="refreshCloud">刷新列表</button><button id="disconnect">断开</button></div>
+<p id="cloudStatus" role="status"></p><div id="cloudRows"></div>
+</fieldset></details>
+<b>本机方案</b>
 <form id="saveForm" class="row"><input id="planName" aria-label="方案名称" maxlength="48" required placeholder="方案名称，例如 书房 A"><button class="primary">保存当前方案</button></form>
 <small>输入名称保存当前布局。导出使用上次保存的版本，全部备份还包含当前草稿和特殊设计。</small>
 <div class="actions"><button id="importPlans">导入方案或恢复备份</button><button id="backupPlans">全部备份</button></div>
 <input id="planFile" type="file" accept=".json,application/json" hidden>
 <p id="feedback" role="status"></p><div id="savedRows"></div>
-<p>方案只保存在当前浏览器中。换设备或网址前，请先备份 JSON 文件。</p>
+<p>本机列表和 JSON 备份只包含本机数据。换设备前请上传方案或导出备份。</p>
 </dialog>
 <dialog id="transfer" aria-labelledby="transferTitle">
 <b id="transferTitle"></b>
@@ -3190,7 +3205,7 @@ return data
 function restore(data){
 ;[W,H,F,idx,room,ceiling,marks,tile,hiddenPairs=[]]=data.layout
 marks??=[];tile??=0
-activeName=data.name;yaw=data.yaw;pitch=data.pitch;zoom=data.zoom;sideIndex=data.sideIndex
+cloudVersion=0;activeName=data.name;yaw=data.yaw;pitch=data.pitch;zoom=data.zoom;sideIndex=data.sideIndex
 walkOn=data.walkOn===true
 walkBody=Number.isInteger(data.walkBody)&&data.walkBody>=30&&data.walkBody<=120?data.walkBody:50
 walkEnds=Array.isArray(data.walkEnds)&&data.walkEnds.length===2&&data.walkEnds.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite))?data.walkEnds:[]
@@ -3375,16 +3390,127 @@ $('planName').value=activeName;$('feedback').textContent=$('autosaved').textCont
 showLibrary();library.showModal();$('planName').select()
 }
 $('closeLibrary').onclick=()=>library.close()
+// 密钥只活在当前页面，不能随 JSON 备份或本地草稿带走。测试地址仅供本机联调。
+const cloudEndpoint=location.origin==='http://127.0.0.1:8096'?'http://127.0.0.1:8796/plans':
+ location.origin==='https://owee2008.github.io'?'https://fangcun-plans.owee2008.workers.dev/plans':''
+if(!cloudEndpoint)$('cloud').hidden=true
+let cloudKey='',cloudVersion=0
+const cloudStatus=$('cloudStatus')
+async function cloudRequest(body,key=cloudKey){
+let response
+try{
+response=await fetch(cloudEndpoint,{method:'POST',redirect:'error',credentials:'omit',
+ headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+ body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
+}catch{throw Error('连接中断，请刷新云端列表核对结果。')}
+if(response.status===401)throw Error('访问密钥无效，请重新连接。')
+if(response.status===409)throw Object.assign(Error('云端已有同名方案或更新的版本。请另存新名称，或加载云端版本后再编辑。'),{status:409})
+if(response.status===413)throw Error('单个方案超过云端大小限制。')
+if(!response.ok)throw Error('云端请求失败，请稍后重试。')
+return response.json()
+}
+async function cloudTask(work){
+let controls=[$('cloudControls'),$('saveForm').querySelector('button')]
+if(controls[0].disabled)return
+controls.forEach(el=>el.disabled=true)
+cloudStatus.textContent='正在连接云端…'
+try{cloudStatus.textContent=await work()}
+catch(error){cloudStatus.textContent=error.message||'方案校验失败，未完成云端操作。'}
+finally{controls.forEach(el=>el.disabled=false)}
+}
+function renderCloud(plans){
+$('cloudRows').replaceChildren()
+for(let {name,revision,saved_at} of plans){
+let row=document.createElement('div')
+row.className='row entry'
+row.innerHTML='<div><b></b><small></small></div><button>加载云端</button>'
+row.querySelector('b').textContent=name
+row.querySelector('small').textContent=new Date(saved_at).toLocaleString('zh-CN',{hour12:false})+' · 第 '+revision+' 版'
+row.querySelector('button').onclick=()=>cloudTask(async()=>{
+let data=await cloudRequest({action:'get',name})
+let plan=validatePlan(data.plan)
+if(plan.name!==name||!library.open)return '未加载，当前画面未改变。'
+if(!confirm('加载云端「'+name+'」会替换当前草稿。需要保留当前画面时，请取消并先另存。'))return '已取消加载。'
+remember(capture());recoveryError=false;restore(plan);cloudVersion=data.revision
+library.close()
+return '已加载「'+name+'」第 '+data.revision+' 版。'
+})
+$('cloudRows').append(row)
+}
+}
+function setConnection(key){
+cloudKey=key
+$('cloudKey').value=''
+$('cloudLogin').hidden=!!key
+$('cloudActions').hidden=!key
+$('cloudLabel').textContent=key?'云端方案 · 已连接':'云端方案 · 未连接'
+$('saveForm').querySelector('button').textContent=key?'保存到本机和云端':'保存当前方案'
+}
+$('cloudLogin').onsubmit=e=>{
+e.preventDefault()
+cloudTask(async()=>{
+let key=$('cloudKey').value.trim()
+$('cloudKey').value=''
+if(key.startsWith('{')){
+try{key=JSON.parse(key).PLAN_KEY}catch{return '密钥文件格式不正确。'}
+}
+if(typeof key!=='string'||!/^[A-Za-z0-9_-]{32,128}$/.test(key))return '请粘贴完整的私人访问密钥。'
+let {plans}=await cloudRequest({action:'list'},key)
+setConnection(key);renderCloud(plans)
+return '已连接，共 '+plans.length+' 个云端方案。'
+})
+}
+$('disconnect').onclick=()=>{
+setConnection('');renderCloud([])
+cloudStatus.textContent='已断开，接下来只保存到本机。'
+}
+$('refreshCloud').onclick=()=>cloudTask(async()=>{
+let {plans}=await cloudRequest({action:'list'})
+renderCloud(plans)
+return '共 '+plans.length+' 个云端方案。'
+})
+$('uploadLocal').onclick=()=>cloudTask(async()=>{
+let keys=Object.keys(localStorage).filter(k=>k.startsWith(planPrefix))
+if(!keys.length)return '没有可上传的本机方案。'
+if(!confirm('上传 '+keys.length+' 个本机命名方案？同名跳过，不上传自动草稿和独立表单。'))return '已取消上传。'
+let added=0,skipped=0,failed=0
+for(let key of keys){
+try{
+let plan=readPlan(key)
+let saved=await cloudRequest({action:'save',name:plan.name,plan,revision:0})
+if(activeName===plan.name&&JSON.stringify(plan.layout)===snapshot())cloudVersion=saved.revision
+added++
+}catch(error){
+if(error.status===409)skipped++
+else failed++
+}
+}
+return refreshAfterSave('新增 '+added+' 个，跳过同名 '+skipped+' 个，失败 '+failed+' 个。')
+})
 $('saveForm').onsubmit=e=>{
 e.preventDefault()
 let name=$('planName').value.trim(),key=planPrefix+name
 if(!name){$('feedback').textContent='请输入方案名称。';return}
+let revision=name===activeName?cloudVersion:0
+let plan={...capture(),name,time:Date.now()}
 try{
 if(localStorage.getItem(key)!==null&&!confirm('覆盖「'+name+'」原来的布局？输入新名称可以另存为一套方案。'))return
-localStorage.setItem(key,JSON.stringify({...capture(),name,time:Date.now()}))
-activeName=name;recoveryError=false;autosave();showLibrary()
-$('feedback').textContent='已保存「'+name+'」'
-}catch{$('feedback').textContent='保存失败，请检查浏览器存储权限和剩余空间。'}
+localStorage.setItem(key,JSON.stringify(plan))
+activeName=name;cloudVersion=revision;recoveryError=false;autosave();showLibrary()
+$('feedback').textContent='已保存到本机「'+name+'」'
+}catch{$('feedback').textContent='本机保存失败，请检查存储权限和剩余空间。'}
+if(!cloudKey)return
+$('cloud').open=true
+cloudTask(async()=>{
+validatePlan(plan)
+let saved=await cloudRequest({action:'save',name,plan,revision})
+if(activeName===name)cloudVersion=saved.revision
+return refreshAfterSave('云端已保存「'+name+'」第 '+saved.revision+' 版。')
+})
+}
+async function refreshAfterSave(message){
+try{renderCloud((await cloudRequest({action:'list'})).plans)}catch{return message+' 列表刷新失败，请重试。'}
+return message
 }
 function start(){
 let data
