@@ -1,0 +1,3214 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方寸 · 家具摆放模拟器</title>
+<!-- 可丢弃的交互原型。用 ?variant=A/B/C 对比图库、尺寸清单和沉浸画布哪种更适合试摆。 -->
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,"PingFang SC",sans-serif;color:#232f2c;--green:#126854;--line:#e3e7e4;background:white}button,input,select{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}button{cursor:pointer;font-weight:500}button:hover{background:#edf6f1;color:var(--green)}button:disabled{opacity:.36;cursor:default}header,.row,nav,footer{display:flex;align-items:center;gap:10px}header{height:68px;padding:0 24px;border-bottom:1px solid var(--line)}strong{font-size:21px;letter-spacing:2px}header span{border-left:1px solid #ddd;padding-left:16px;margin-left:6px;color:#65706c}i{flex:1}main{display:grid;grid-template-columns:252px 1fr 276px;height:calc(100dvh - 68px)}aside,article{overflow:auto;padding:21px;background:white}aside{border-right:1px solid var(--line)}article{border-left:1px solid var(--line)}h2{font-size:16px;margin:0 0 17px}small,label,summary{color:#727e79;font-size:12px}section{display:flex;flex-direction:column;min-width:0;background:radial-gradient(#d8ddda 0.8px,transparent 1px) 0 0/17px 17px,#f5f7f5}nav{padding:18px 20px 0}nav button{padding:7px 10px}#board{width:100%;flex:1;min-height:0;touch-action:none;user-select:none}#catalog{display:grid;grid-template-columns:1fr 1fr;gap:10px}#catalog button{padding:8px 3px 11px;font-size:13px}#catalog svg{height:72px;width:100%;display:block;margin-bottom:5px}#catalog small{display:block;margin-top:4px;font-size:11px}.primary,.primary:hover{background:var(--green);color:white}label{display:block;flex:1;min-width:0}input,select{display:block;width:100%;margin-top:6px;font-size:14px;color:#23342e}hr{border:0;border-top:1px solid var(--line);margin:22px 0}#status{background:#e8f5ed;color:#176348;border-radius:10px;padding:14px;line-height:1.7;font-size:13px}#status.bad{background:#ffebe6;color:#ae3525}p{line-height:1.7;color:#65706c;font-size:13px}.actions{display:flex;gap:7px;margin:16px 0}.actions button{flex:1;padding:9px 0;font-size:13px}footer{justify-content:center;padding:10px 0 22px;color:#64726e;font-size:12px}#switcher{display:flex;align-items:center;color:white;background:#233531;padding:4px;border-radius:30px;box-shadow:0 4px 14px #14282224;font-size:13px;gap:7px}#switcher button{background:transparent;color:white;border:none;font-size:18px;padding:4px 12px}#switcher button:hover{background:#ffffff22;border-radius:50%}#list button{width:100%;display:flex;justify-content:space-between;margin-top:6px;align-items:center;font-size:13px}.active{background:#eaf5ef;border-color:#88b9a8;color:var(--green)}summary{cursor:pointer}#selected{display:flex;align-items:center;gap:12px;margin-bottom:15px;font-size:16px;font-weight:600}#selected svg{width:62px;height:50px;background:#f6f7f5;border-radius:8px}#selected small{display:block;font-weight:400;margin-top:4px}#note{color:#b63726}#choose{display:none}
+body.B main{grid-template-columns:300px 1fr}body.B aside,body.C aside{display:none}body.B article{grid-area:1/1;border-right:1px solid var(--line)}body.B #choose,body.C #choose{display:flex}body.B section{background-color:#edf4f8}body.C main{display:flex;flex-direction:column}body.C section{flex:1;min-height:0}body.C article{display:flex;gap:18px;align-items:center;border-top:1px solid var(--line);padding:12px 24px}body.C article>*{min-width:200px;flex:1}body.C details{max-height:160px;overflow:auto}body.C article hr,body.C article h2,body.C #help{display:none}
+@media(max-width:980px){main{grid-template-columns:192px 1fr 228px}aside,article{padding:12px}#catalog{gap:6px}nav{padding:10px;gap:5px}header{padding:0 12px}}
+@media(max-width:760px){header{height:54px;gap:6px}header span,header small{display:none}header button{padding:7px;font-size:12px}main,body.B main,body.C main{height:auto;display:flex;flex-direction:column}section{order:-1;position:sticky;top:0;z-index:2;height:49dvh;min-height:280px!important;flex:none!important;border-bottom:1px solid var(--line)}footer{padding:4px}nav{font-size:12px;padding:6px 10px}article,body.C article{display:block;padding:14px;order:0}aside{order:1}#catalog{grid-template-columns:repeat(3,1fr)}hr{margin:12px 0}h2{margin:0 0 7px}#selected{margin-bottom:6px}#selected svg{height:32px}#choose{display:flex}body.C article>*{margin:10px 0}body.C details{display:block}.actions{margin:9px 0}#status{padding:8px 12px}}
+
+#walls{color:#126854;border-color:#a1c6b7;background:#eff8f4;font-weight:600}
+dialog{width:min(600px,96vw);color:inherit;border:none;padding:22px;border-radius:18px;box-shadow:0 20px 80px #16292338}
+dialog::backdrop{background:#18292370;backdrop-filter:blur(3px)}
+#preview{display:block;width:100%;height:clamp(160px,35dvh,360px);background:radial-gradient(#d5e2dd 1px,transparent 1px) 0 0/16px 16px,#f6faf8;border-radius:12px;touch-action:none;user-select:none}
+#directions button{flex:1;padding:10px 0}#directions{margin-bottom:12px}
+#tools{margin:16px 0 8px;flex-wrap:wrap}#title{font-size:18px}
+#rectangle{margin-top:8px}button[hidden]{display:none}
+@media(max-width:760px){dialog{padding:12px}dialog .row{gap:6px}dialog button{font-size:13px;padding:9px}header strong{display:none}header{gap:4px;padding:0 6px}header svg{width:26px}}
+[hidden]{display:none!important}#vertical,#mountHint{display:block;line-height:1.6;margin:6px 0}#mount label,#desk label{margin-top:8px}
+#catalog button{position:relative}#catalog small{font-size:10px}#catalog svg{height:58px}
+body.C article{max-height:45dvh;align-items:flex-start}
+@media(max-width:760px){body.C article{max-height:none}}
+
+#scene{width:100%;min-height:0;flex:1;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+#viewbar{padding:12px 14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+#viewbar .row{gap:4px}#viewbar button,#viewbar select{font-size:13px;margin:0;padding:8px 10px}
+#readout{text-align:center;min-height:20px;color:#425f56}
+nav{padding:10px 16px 0}#viewbar .active{background:#126854;color:white}
+#elevTools{max-width:100%}#elevTools select{width:auto}
+@media(max-width:760px){#viewbar{padding:5px 8px;gap:5px}#viewbar button,#viewbar select{font-size:12px;padding:6px}nav{padding:5px 8px 0}#area{display:none}#viewbar{justify-content:center}}
+
+#plans{background:#e8f5ee;color:#126854;white-space:nowrap}
+#autosaved{max-width:175px}#saveForm{margin:18px 0 8px}#saveForm input{margin:0;flex:1}
+#feedback{color:#126854;overflow-wrap:anywhere}#savedRows{max-height:43dvh;overflow:auto;font-size:13px}
+.entry{border-top:1px solid var(--line);padding:14px 0}.entry div{flex:1;min-width:0;overflow-wrap:anywhere}
+.entry small{display:block;margin-top:5px}.entry button:last-child{color:#a1432f}
+@media(max-width:860px){header span,header strong{display:none}header{padding:0 6px;gap:4px}header button{padding:7px 5px}}
+@media(max-width:540px){header svg,header i{display:none}header{justify-content:space-between;flex-wrap:wrap;height:auto;min-height:50px;padding:6px}header #autosaved{display:none}}
+section{position:relative}@media(max-width:760px){section{position:sticky}#anchorInfo{bottom:43px!important;font-size:11px}}
+#quick{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid #d9e3df;border-radius:13px;color:#263d36;box-shadow:0 8px 32px #18342b26;width:192px;max-height:calc(100dvh - 12px);overflow:auto}
+#quick b,#quick small{display:block;padding:5px 10px}#quick small{padding-top:0;border-bottom:1px solid #e3e7e4;margin-bottom:4px}
+#quick button{display:block;text-align:left;width:100%;border:0;padding:8px 10px}
+#quick button:last-child{color:#b83727}#quick button:focus-visible{outline:2px solid #126854}
+#board,#scene,#list{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){#quick button{min-height:44px}}
+#fine{margin:12px 0;font-size:12px}#fine b{font-size:13px}#fine small{display:block;margin:5px 0}#gaps{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#gaps div{padding:6px 8px;background:#eff6f3;border-radius:7px;color:#31695b}
+#gaps strong{display:block;font-size:14px;letter-spacing:0}#gaps small{margin:0;color:#647873}
+#special{border-color:#126854;color:#126854;white-space:nowrap}
+#settings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+#designPreview{display:grid;grid-template-columns:1fr 1fr;background:#f3f6f5;border-radius:12px;padding:12px;text-align:center;color:#537067;font-size:12px;gap:15px}
+#designPreview svg{width:100%;height:clamp(115px,24vh,215px);display:block;margin-top:10px}
+#studio{max-height:94dvh}#sTabs{margin:14px 0}#editDesign{width:100%;margin-bottom:10px}
+@media(max-width:1050px){header #autosaved{display:none}}
+@media(max-width:760px){#settings{grid-template-columns:repeat(3,1fr)}header{height:auto;flex-wrap:wrap;padding:5px}header button{font-size:12px;padding:7px 4px}}
+.specGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+#pcOptions .row,#rackOptions{margin:10px 0}#pcOptions input[type=color]{padding:3px;height:37px}
+#settings{margin:9px 0}#studio{width:min(680px,96vw)}#studio label{color:#40564d}
+#settings input,#pcOptions input,#pcOptions select,#levels input,#levelMode{margin-top:3px;padding:6px}
+#designPreview svg{height:clamp(100px,18vh,170px)}
+@media(min-width:761px) and (max-height:960px){
+#studio{padding:14px 20px}#studio #sTabs,#studio #settings,#studio #pcOptions .row,#studio .specGrid,#studio #designNote{margin:7px 0}
+#studio #designPreview svg{height:clamp(90px,15vh,135px)}
+}
+#boxRows fieldset{border:1px solid var(--line);border-radius:9px;margin:8px 0;min-width:0;padding:8px}#boxRows button{white-space:nowrap}#boxRows input{padding:5px}#blockName{margin-bottom:10px}#selected,#list,#quick,#gaps,#status{overflow-wrap:anywhere}
+#surfaceMap{width:100%;height:clamp(160px,42dvh,420px);touch-action:none;user-select:none;display:block}
+#deskDialog{width:min(840px,96vw);max-height:96dvh}#deskDialog select{width:auto}
+#arrange{color:#126854;background:#e9f5ef;margin-bottom:9px}
+#mountChoices{display:flex;gap:4px;align-self:end}#mountChoices button{font-size:13px;padding:8px}
+#mountChoices [aria-pressed=true]{background:#126854;color:white}
+@media(max-width:480px){#pcOptions .row:first-child{flex-wrap:wrap}#mountChoices{width:100%}#mountChoices button{flex:1}}
+#planTools{flex-wrap:wrap}#floorControl{display:flex;align-items:center;gap:5px;font-size:12px;color:#526c61}#tile{width:65px;margin:0;padding:7px}
+#rulerHint{padding:6px 14px;text-align:center;color:#91551c;background:#fff8e9;font-size:12px}
+#armPresets{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}#armPresets button{padding:8px 10px;min-width:42px}
+#armPose button[aria-pressed=true]{background:#126854;color:white}
+#armDirections{margin-top:8px}
+#screenPresets{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}#screenPresets button{padding:7px}
+#screenPresets [aria-pressed=true]{background:#126854;color:white}
+.libraryFilters input,.libraryFilters select{width:100%;margin:7px 0}.libraryFilters small{display:block;margin:4px 0}
+.compactFilters{display:none}body.B .compactFilters,body.C .compactFilters{display:block}
+@media(max-width:760px){.compactFilters{display:block}}
+#noFurniture{grid-column:1/-1;padding:16px 2px;color:#75847d}
+@media(max-width:540px){.entry{flex-wrap:wrap;gap:7px}.entry div{flex-basis:100%}.entry button{flex:1}}
+#rackDialog{width:min(940px,97vw);max-height:96dvh}
+#rackViews{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:10px;font-size:12px;color:#465c56}
+#rackViews>div{min-width:0;background:#f4f7f5;padding:10px;border-radius:9px;text-align:center}
+#rackViews svg{display:block;width:100%;height:clamp(90px,19vh,200px);margin:4px 0;touch-action:none}
+#rackViews #rackAll{height:calc(clamp(90px,19vh,200px)*2 + 25px)}
+#rackDialog [data-box]{cursor:grab;touch-action:none;user-select:none}
+#rackGhost{position:fixed;pointer-events:none;background:#126854;color:white;padding:7px;border-radius:6px}
+#parking{background:#f6f4fc;padding:10px;border:1px dashed #ad9cc8;border-radius:10px;font-size:13px}
+#parking table{width:100%;margin-top:6px;text-align:left;table-layout:fixed}#parking td{overflow-wrap:anywhere}
+#parking button,#rackDialog button{padding:7px;white-space:nowrap}
+#rackLayer{width:105px}#rackPick{flex:1}#rackDialog p{margin:8px 0}
+@media(max-width:560px){#rackDialog{padding:9px}#rackDialog .row{gap:4px}#rackViews>div{padding:4px}#rackViews{gap:4px}#rackLayer{width:86px}#parking{font-size:11px}}
+#alPanel{border:1px solid #c8dad3;border-radius:12px;padding:14px;margin:10px 0;min-width:0}
+#alRows>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin:6px 0}
+#alRows small{padding-bottom:8px}#alPanel input,#alPanel select{padding:6px}
+#alBill{padding:12px;background:#eff6f2;margin:12px 0}#sTabs{flex-wrap:wrap}
+#feeTable{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed}
+#feeTable td,#feeTable th{text-align:left;padding:4px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#feeTable td:first-child,#feeTable th:first-child{width:32%}#feeTable input{margin:0;padding:5px 2px;width:100%;font-size:13px}
+#feeTotal{display:block;color:var(--green);margin:12px 0}#feeMissing{color:#9a4827}#feeTable input::placeholder{color:#667b79;opacity:1}
+#boxRows .swatch,.swatch{width:48px;height:36px;flex:none;margin:0;padding:3px;cursor:pointer}
+#blockName{display:flex;align-items:end;gap:8px}
+#pairBar{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;justify-content:center;padding:5px 8px}
+#pairBar select{width:auto;max-width:100%;margin:0;padding:5px;font-size:13px}
+#pairBar small{font-size:12px}
+#pairBar button{font-size:12px;padding:5px 8px}
+#eraseGap[aria-pressed=true]{background:#aa3821;color:white}
+#board.erasing [data-pair],#board.erasing [data-label]{pointer-events:visiblePainted;cursor:pointer}
+#board.erasing [data-pair]:hover,#board.erasing [data-label]:hover{opacity:.5}
+#walkBar{padding:6px 12px;background:#ffffffeb;display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;font-size:12px}
+#walkBar button,#walkBar input{padding:5px 7px;margin:0;font-size:12px}#walkBar input{width:58px;display:inline}
+#walkBar label{flex:none}#walkLegend{border-top:5px solid;border-image:linear-gradient(90deg,#c7313e,#e69715,#089269) 1;padding-top:3px}
+@media(max-width:760px){section:has(#walkBar:not([hidden])){height:64dvh}#walkBar{gap:4px;padding:4px}}
+</style>
+<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#126854"/><path d="M8 25V9H25V25H18V18H8M18 9V14" fill="none" stroke="white" stroke-width="2.3"/></svg><strong>方寸</strong><span>家具摆放模拟器</span><i></i><small id="autosaved" role="status"></small><button id="special">特殊设计</button><button id="plans">我的方案</button><button id="walls">逐段画墙</button><button id="undo">↶ 撤销</button><button id="clearAll">清空</button><button class="primary" id="save">↓ 导出平面图</button></header>
+<main><aside><h2>家具库</h2><div class="libraryFilters"><input id="search" type="search" aria-label="搜索家具" placeholder="搜索家具，如 空调、柜"><select id="category" aria-label="家具分类"></select><small id="found" role="status"></small></div><p>点击添加 · 宽 × 深 × 高 (cm)</p><div id="catalog"></div></aside>
+<section><div id="viewbar"><div class="row"><button id="plan" class="active">平面图</button><button id="three">3D 视角</button><button id="elev">墙面立视图</button><button id="walk" aria-pressed="false">过道</button></div>
+<b id="area"></b><div id="threeTools" hidden class="row"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="resetCam">复位</button></div>
+<div id="elevTools" hidden class="row"><select id="side" aria-label="立面墙段"></select><select id="range" aria-label="家具离墙距离"><option value="100">离墙 ≤ 1 米</option><option value="-1">只看墙面</option><option value="5000">全部距离</option></select></div>
+<div id="planTools" class="row"><button id="allGaps" aria-pressed="false">全部间距</button><button id="ruler">尺子标注</button><label id="floorControl">方砖边长<input id="tile" type="number" min="0" max="300" step="1" value="0" list="tileSizes" aria-label="方地砖边长"><span>cm</span></label><datalist id="tileSizes"><option value="30"><option value="40"><option value="60"><option value="80"><option value="100"><option value="120"></datalist><button id="grid" class="active">网格 10 cm</button><button id="snap">吸附 5 cm</button></div></div>
+<div id="walkBar" hidden><button id="walkPick">选择起终点</button><button id="walkAuto">自动选点</button><label>体宽 <input type="number" min="30" max="120" id="bodyWidth" value="50"> cm</label><span id="walkLegend"></span><b id="walkMsg" role="status"></b><small>按 180 cm 身高估算，宽度为路径中心到最近障碍距离的两倍。仅供试摆。</small></div>
+<div id="pairBar" hidden><select id="pairScope" aria-label="筛选物件间距"><option value="all">全部相邻间距</option></select>
+<button id="eraseGap" aria-pressed="false">删除间距线</button><button id="restoreGaps" hidden>恢复间距线</button><small>相邻净距（cm） <b style="color:#b45309">● &lt;30</b>　<b style="color:#087761">● 30～&lt;60</b>　<b style="color:#2359b2">● ≥60</b></small>
+</div><div hidden id="rulerHint"></div><small id="anchorInfo" role="status" hidden style="position:absolute;bottom:65px;left:50%;transform:translateX(-50%);background:#fffffff5;max-width:98%;width:max-content;text-align:center;padding:5px 8px;border-radius:8px;pointer-events:none"></small><svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="家具平面图"></svg>
+<canvas hidden id="scene" aria-label="立体与墙面视图"></canvas><small hidden id="readout"></small><footer><div id="switcher"><button id="prev" aria-label="上一种布局">←</button><span id="variant"></span><button id="next" aria-label="下一种布局">→</button></div></footer></section>
+<article><div><h2>房间尺寸 <small> / cm</small></h2><div class="row"><label>宽度<input id="rw"></label><label>进深<input id="rh"></label></div><label style="margin-top:8px">层高 (cm)<input id="ceiling"></label><button id="rectangle" hidden>恢复外接矩形</button></div><hr>
+<div class="compactFilters"><div class="libraryFilters"><input id="searchCompact" type="search" aria-label="搜索家具" placeholder="搜索家具，如 空调、柜"><select id="categoryCompact" aria-label="家具分类"></select><small id="foundCompact" role="status"></small></div></div><div id="choose" class="row"><select id="kind" aria-label="家具类型"></select><button class="primary" style="white-space:nowrap;margin-top:6px" id="addBtn">添加</button></div>
+<div id="props"><div id="selected"></div><label id="drawerField" hidden style="margin-bottom:10px">抽屉数量（1～20）<input id="drawerCount" type="number" min="1" max="20" step="1" required></label><div id="blockName" hidden><label>占位别名<input id="blockTitle" maxlength="24" placeholder="例如 空气净化器"></label><label style="flex:none">颜色<input class="swatch" type="color" id="blockColor"></label></div><button id="editDesign">重新设计</button><div class="row"><label>宽度 (cm)<input id="fw"></label><label>进深 (cm)<input id="fh"></label></div>
+<label id="direction" hidden style="margin-top:10px">开门方向（室内面向门）<select id="swing"><option value="LI">左铰链 · 向内开</option><option value="RI">右铰链 · 向内开</option><option value="LO">左铰链 · 向外开</option><option value="RO">右铰链 · 向外开</option></select></label>
+<div id="tvPanel" hidden style="background:#edf5f1;padding:12px;border-radius:12px;margin:10px 0">
+<b id="tvTitle">电视组合</b>
+<label id="tvChoice">选择要组合的家具<select id="tvSource"></select></label>
+<div id="tvFields" hidden>
+<div class="row"><label>电视宽 (cm)<input type="number" id="tvW"></label><label>电视高 (cm)<input type="number" id="tvT"></label></div>
+<div class="row"><label>电视厚 (cm)<input type="number" id="tvD"></label><label>屏底距架底 (cm)<input type="number" id="tvZ"></label></div>
+<small>电视居中安装。上方尺寸为组合外廓，拆分后可改架子尺寸。</small>
+</div>
+<button id="tvJoin" style="margin-top:9px;width:100%">组合</button>
+</div>
+<small id="itemHint" hidden style="line-height:1.6;margin:6px 0;display:block"></small>
+<div id="desk" hidden><label>两侧桌面进深 (cm)<input id="depth"></label></div>
+<div class="row" style="margin-top:10px"><label>高度 (cm)<input id="height"></label><label>底部离地 (cm)<input id="z"></label></div>
+<small id="vertical"></small>
+<div id="mount" hidden><label>所在墙段<select id="wall"></select></label><label>距墙端 (cm)<input id="offset"></label><small id="mountHint"></small></div>
+<div class="row" id="position" style="margin-top:10px"><label>距左墙 (cm)<input id="px"></label><label>距上墙 (cm)<input id="py"></label></div>
+<div class="actions"><button id="rotate">↻ 90°</button><button id="copy">复制</button><button id="del">删除</button></div></div>
+<div><div id="fine"><b>平面微调 · 净距</b><small>WASD 10 cm · Shift 30 cm · Alt 5 cm · Ctrl 1 cm</small><div id="gaps"></div></div><div id="status" role="status"></div><small id="note"></small></div>
+<details id="details"><summary id="count"></summary><div id="list"></div></details>
+<div id="help"><hr><small>拖动家具调整位置，虚线表示四向最近净距。<br>右键或长按物件打开快捷操作，R 旋转，Delete 删除。<br>按占地与高度检查重叠。未模拟柜门开启及承重。</small></div></article></main>
+<div popover="manual" id="quick" role="group" aria-label="物件快捷操作"></div>
+<dialog id="deskDialog" aria-label="手动摆放桌面">
+<div class="row"><b id="deskHeading">手动摆放桌面</b><i></i><select id="deskSeat" aria-label="选择机位"></select></div>
+<p id="deskHelp">拖动设备，或选中后输入位置。上方为桌后沿，网格每格 10 cm。</p>
+<svg id="surfaceMap" aria-label="可拖动的桌面俯视图"></svg>
+<div class="row"><label>设备<select style="width:100%" id="deskItem"></select></label><label>距左边 (cm)<input id="deskX" type="number" step="0.1"></label><label>距后沿 (cm)<input id="deskY" type="number" step="0.1"></label></div>
+<div id="screenPose" hidden><label>屏幕朝向（俯视，0° 正对桌前）<input type="number" id="screenAngle" min="-80" max="80" step="10"></label><div id="screenPresets" role="group" aria-label="屏幕朝向预设"></div><small>负数向左转，正数向右转。以屏幕背面中心为轴，悬臂位置保持不变。</small></div>
+<div id="armPose" hidden>
+<div class="row"><label>伸展方向<select id="armSide" style="width:100%"><option value="1">向右</option><option value="-1">向左</option></select></label>
+<label>偏转角度 (°)<input type="number" id="armAngle" min="0" max="85" step="10"></label>
+<label>伸展长度 (cm)<input type="number" id="armLength" min="7" max="100" step="0.1"></label></div>
+<div class="row" id="armDirections" role="group" aria-label="悬臂方向预设"><button type="button" data-side="-1">向左伸展</button><button type="button" data-side="1">向右伸展</button></div>
+<div id="armPresets" role="group" aria-label="悬臂角度预设"></div>
+<small>角度预设每档 10°，先选方向，再选角度。预设保持当前伸展长度。从后沿夹座向桌前伸为 0°。固定夹座，按方向、角度与长度移动悬臂末端和屏幕。拖动设备可重新定位整套支架。</small>
+</div><p id="deskMessage" role="status"></p>
+<div class="row"><button id="deskReset">重置本机位</button><i></i><button id="deskCancel">取消</button><button id="deskDone" class="primary">确认位置</button></div>
+</dialog>
+<dialog id="rackDialog" aria-label="分层摆放">
+<div class="row"><b>分层摆放</b><i></i><button id="rackCancel">取消</button><button class="primary" id="rackDone">确认摆放</button></div>
+<p>在整架图上拖动换层、换格。单层正视图调整左右和高度，俯视图调整左右和前后。</p>
+<div class="row"><select id="rackLayer" aria-label="查看层"></select><select id="rackPick" aria-label="选择占位块"></select><input type="color" id="rackColor" class="swatch" aria-label="选中占位块颜色"><button id="parkBox">移入暂存</button></div>
+<div class="row" style="margin:9px 0;flex-wrap:wrap"><button id="spreadLayer">本层横向均分</button><button id="spreadRack">全部层横向均分</button><small>每格独立排列，两侧和箱子之间等距</small></div>
+<div id="rackViews">
+<div>整架 · 从下往上数<svg id="rackAll"></svg></div>
+<div>本层正视图<svg id="rackFront"></svg>本层俯视图 · 上方为后沿<svg id="rackTop"></svg></div>
+</div>
+<p id="rackMsg" role="status"></p>
+<div id="parking"><b>临时存放</b> · 可拖回目标格，或点击放入当前层
+<table><thead><tr><th>占位别名</th><th>宽 × 深 × 高 (cm)</th><th>操作</th></tr></thead><tbody id="parkRows"></tbody></table></div>
+<div id="rackGhost" hidden></div>
+</dialog>
+<dialog id="studio" aria-labelledby="sTitle">
+<div class="row"><b id="sTitle">特殊设计</b><i></i><small role="status" id="studioStatus"></small><button id="exitDesign">取消</button></div>
+<div class="row" id="sTabs"><button data-type="27">电竞桌设计</button><button data-type="28">储物架设计</button><button data-type="35">铝型材架</button></div>
+<form id="designForm">
+<div id="rackFiles" class="row" style="flex-wrap:wrap;margin-bottom:10px">
+<button type="button" id="rackJson">导出设计 JSON</button><button type="button" id="rackSvg">导出图纸 SVG</button><button type="button" id="loadShelf">导入设计</button>
+<input type="file" id="shelfFile" accept=".json,application/json" hidden></div>
+<button type="button" class="primary" id="rackArrange">分层摆放与暂存</button><button type="button" id="arrange">手动摆放桌面</button><button id="arrangeUnder" type="button">摆放桌下柜</button><small id="arrangeTip"> 改桌面、屏幕布局或机箱宽深会重排设备。</small><div id="designPreview"></div><div id="settings"></div><fieldset id="alPanel" hidden disabled>
+<b>独立落地 · 四柱框架</b>
+<p style="color:#9a4827">未固定墙面。载荷、连接强度、侧向稳定和抗倾覆均未校核，以下仅作空间与询价初稿。重餐具优先放地面。</p>
+<div class="specGrid">
+<label>型材系列<select id="alProfile"></select></label>
+<label>参考价（元/米）<input id="alRate" type="number" min="0" max="10000" step=".01" required></label>
+<label>层板厚度（cm）<input id="alSheet" type="number" min="1" max="3" step="1" required></label>
+</div>
+<small id="alProduct"></small>
+<div class="row"><b>层板上表面距地</b><i></i><button type="button" id="alEven">重新均分</button></div>
+<small>单位 cm，自下而上。顶板随总高调整，其余层可填相邻架子的实测标高。重量留空表示待测。</small>
+<div id="alRows"></div>
+<div id="alBill"></div>
+<div id="feesPanel">
+<label>梁端连接计价<select id="joinMode"><option value="angle">免打孔角码组合件</option><option value="through">通孔＋端面攻丝</option><option value="sink">沉头孔＋端面攻丝</option><option value="manual">自定义连接数量</option></select></label>
+<label id="refMode">3030 配件预算<select id="useParts"><option value="0">按已选配件和手填报价计算</option><option value="1">计入官网候选件参考价</option></select></label>
+<div id="refList"></div><b id="feeTotal" role="status"></b><p id="feeMissing"></p>
+<details open><summary>全部费用明细 · 可修改数量和单价</summary>
+<p id="feeModel"></p>
+<small>灰字为自动值，清空恢复自动。单价留空且无参考价时列为待询，已含在报价的项目填 0。直切按每根成品一刀、层板固定按每块四套暂估。按净料收费时损耗填 0，按整料收费填额外米数。其余未列费用合并填入「其他费用」。</small>
+<table id="feeTable"><thead><tr><th>费用 / 单位</th><th>数量</th><th>单价 ¥</th><th>小计 ¥</th></tr></thead><tbody id="feeRows"></tbody></table>
+<p><a target="_blank" rel="noopener" href="https://xc.jlcfa.com/infocenter/11371/65533/detail.html">嘉立创加工收费表</a> · <a target="_blank" rel="noopener" href="https://xc.jlcfa.com/profile-accessory-list?category=2&amp;fittingsType=1">角码目录</a></p>
+</details></div>
+<button type="button" id="alCsv">导出用料估算 CSV</button>
+</fieldset>
+<div id="rackOptions">
+<label>单侧立柱宽度（cm）<input id="postWidth" type="number" min="0.1" max="100" step="0.1" placeholder="留空沿用板厚"></label><label>底层结构<select id="openBottom"><option value="closed">保留底板及分格</option><option value="open">落地留空 · 无底板及中间隔板</option></select></label>
+<small>普通层最多向前伸出架深的 30%。落地留空的第 1 层不限伸出量，整宽放箱子时选第 1 格。</small>
+<label>层高分配<select id="levelMode"><option value="even">等分总高</option><option value="custom">逐层设置净高 · 自下而上</option></select></label>
+<div id="levels" class="specGrid"></div>
+</div>
+<div id="pcOptions">
+<div class="row"><div role="group" aria-label="显示器安装" id="mountChoices"><input type="hidden" id="mountType" value="base"><button type="button" data-mount="base">桌面底座</button><button type="button" data-mount="arm">每屏独立悬臂</button></div>
+<label>主机位置<select id="towerSide"><option value="right">桌面右侧</option><option value="left">桌面左侧</option></select></label></div>
+<small id="armTip" hidden>点击「手动摆放桌面」，选中每块屏幕调整悬臂方向、角度和长度。</small><div id="armFields" class="row"><label>屏幕底边距桌面<input id="lift" type="number" min="2" max="70" required></label><label>屏背距桌后沿<input id="reach" type="number" min="10" max="60" required></label></div>
+<div class="specGrid"><label>机箱宽<input type="number" id="caseW" required min="10" max="60"></label><label>机箱深<input type="number" id="caseD" required min="15" max="90"></label><label>机箱高<input type="number" id="caseH" required min="20" max="100"></label></div>
+<div class="row"><label>机箱颜色<input id="shell" type="color"></label><label>灯光颜色<input id="accent" type="color"></label><label>灯光效果<select id="lighting"><option value="solid">常亮</option><option value="rgb">RGB 渐变</option><option value="off">关闭</option></select></label></div>
+</div>
+
+<div class="row"><button type="button" id="boxAdd">＋ 占位方块</button><button type="button" id="cabAdd">＋ 桌下柜</button><button type="button" id="pegAdd">＋ 洞洞板</button></div>
+<div id="boxRows"></div><small id="origin"></small><br><small>尺寸单位为厘米。整体按外廓检查占地，放入后可选中重新设计。</small>
+<p id="designNote" role="status"></p>
+<button class="primary" id="applyDesign">放入房间</button>
+</form></dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="row"><b id="libraryTitle">我的方案</b><i></i><button id="closeLibrary">关闭</button></div>
+<form id="saveForm" class="row"><input id="planName" aria-label="方案名称" maxlength="48" required placeholder="方案名称，例如 书房 A"><button class="primary">保存当前方案</button></form>
+<small>输入名称保存当前布局。点击方案旁的「复制」创建独立副本，再加载副本进行修改。自动保存会另存当前草稿。</small>
+<p id="feedback" role="status"></p><div id="savedRows"></div>
+<p>方案只保存在当前浏览器中。清除浏览器数据或移动本文件可能导致无法找回。</p>
+</dialog>
+<dialog id="editor" aria-labelledby="title">
+<div class="row"><b id="title">逐段画墙</b><i></i><button id="example">试用 L 形</button><button id="cancel">取消</button></div>
+<p>从任意墙角出发，沿内墙依次输入方向和长度，回到起点即闭合。</p>
+<svg id="preview" aria-label="墙体预览"></svg>
+<p id="hint" role="status"></p>
+<form id="segment">
+<div id="directions" class="row"></div>
+<div class="row"><label>墙长（cm）<input type="number" id="length" required min="1" max="5000" placeholder="例如 480" inputmode="numeric"></label><button class="primary" style="align-self:end">添加一段</button></div>
+</form>
+<div class="row" id="tools"><button id="back">撤销</button><button id="restart">重画</button><i></i><button id="closePath">补齐末段</button><button id="apply" class="primary">应用户型</button></div>
+<small>应用后保留原家具，位置不合适会标红。可在主界面撤销。</small>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),catalogue=[['三人沙发',210,90],['茶几',110,55],['双人床',180,210],['衣柜',160,60],['休闲椅',80,80],['餐桌',140,80],['电视柜',180,40],['绿植',45,45],['书桌',120,60],['餐椅',45,50],['转角书桌',160,140],['暖气片',100,15],['垭口',100,60],['吸顶灯',45,45],['电源插座',9,2],['网线接口',9,2],['Wi-Fi 路由器',22,15],['移动电视架',120,55],['小书架',60,30],['抽屉柜',80,45],['鞋柜',90,35],['平开门',90,4],['窗户',150,10],['双杆电视架',79.2,49],['电竞椅',70,70],['餐边柜',140,40],['书架',90,30],['电竞桌组',160,165],['储物架',120,45],['占位方块',40,40],['桌下柜',40,45],['电视',123,6],['洞洞板',80,3],['玻璃门展示柜',86,38],['挂式空调',90,22]]
+function rect(x,y,w,h,r,c,s='#46352533'){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" stroke="'+s+'"/>'}
+function art(k,w,h,f={},d=1){
+if(f.tv)return tvPieces({...f,x:0,y:0,a:0}).map(p=>'<g transform="translate('+p.x+' '+p.y+')">'+art(p.k,p.w,p.h,p,d)+'</g>').join('')
+if(k===34)return rect(0,0,w,h,3,'#f8faf7','#a8bab3')+rect(w*.03,h*.7,w*.94,h*.16,1,'#6b7f7d')+rect(w*.80,h*.12,w*.12,h*.08,1,'#65b6a0')
+if(k===33)return rect(0,0,w,h,2,'#f0e8d3')+rect(0,h*.94,w,h*.06,1,'#eee7d6')+rect(w*.015,h*.1,w*.66,h*.83,1,'#80502f')+rect(w*.68,h*.12,w*.29,h*.78,1,'#a77a52')+rect(w*.69,0,w*.035,h,0,'#f4ecda')+rect(w*.94,0,w*.045,h,0,'#f4ecda')
+if(k===32)return rect(0,0,w,h,0,'#ccac7d')+Array.from({length:12},(_,i)=>rect((i+.32)*w/12,h*.3,w*.025,h*.4,.5,'#765741')).join('')
+if(k===31)return rect(0,0,w,h,1,'#202b34')+rect(w*.01,h*.65,w*.98,h*.35,0,'#4293a1')
+if(k===17&&(f.bare||f.k===undefined))return rect(w*.2,0,w*.6,h,3,'#859197')+rect(w*.46,h*.44,w*.08,h*.12,1,'#243039')
+const W=catalogue[k][1],H=catalogue[k][2],r=rect
+if(k===29)return r(0,0,w,h,1,boxColor(f),'#665289')+'<text x="'+w/2+'" y="'+h/2+'" text-anchor="middle" dominant-baseline="middle" font-size="'+Math.min(h*.4,w/((f.title||'占位').length+1))+'" fill="'+boxInk(f)+'">'+escapeName(f.title||'占位')+'</text>'
+if(k===30)return r(0,0,w,h,1,'#bcc9ce')+r(w*.28,h*.89,w*.44,h*.08,1,'#394455')
+if(k===27){
+let p={...pcDefaults,...f.spec}, {width,seats,desk,monitor,screens,space}=p
+let a=r(0,0,w,desk,3,'#273344')+r(0,desk,w,space,0,'#3769ab0d','#819fb1')
+for(let i=0;i<seats;i++){
+let x=i*width,{lights}=station(p,x),devices=equipment(p,i)
+let pc=devices[screens],key=devices[screens+1],tower=x+pc.x
+for(let j=0;j<screens;j++){
+let l=x+devices[j].x,back=devices[j].y
+if(p.mountType==='arm'){
+let g=armGeometry(p,devices[j])
+a+=r(x+g.pivot-3,0,6,5,1,'#a1b2bf')+'<path transform="translate('+x+' 0)" d="'+armPath(p,devices[j])+'" stroke="#899bae" stroke-width="3"/>'
+}
+a+='<g transform="rotate('+screenYaw(p,devices[j].key)+' '+(l+monitor/2)+' '+back+')">'+r(l,back,monitor,6,1,'#58d7cc')+'</g>'
+}
+lights.forEach((c,j)=>a+=r(x+j*width/3,desk-2,width/3,2,0,c,'none'))
+a+=r(tower,pc.y,p.caseW,p.caseD,2,p.shell)+r(tower+2,pc.y+2,p.caseW-4,p.caseD-5,2,'#11182744')+r(x+key.x,key.y,40,13,2,'#91a8bf')+
+'<g transform="translate('+(x+devices[screens+2].x+70)+' '+(devices[screens+2].y+70)+') rotate(180)">'+art(24,70,70)+'</g>'
+}
+return '<g transform="translate(0 '+rearDepth(p)+')">'+a+boxArt(k,f.spec)+'</g>'
+}
+if(k===28){
+if(f.spec.metal){
+let b=f.spec.post,d=f.spec.depth
+return r(0,0,w,d,0,'#b2c2c6')+r(b,0,w-2*b,d,0,'#ddb88d')+[0,w-b].flatMap(x=>[0,d-b].map(y=>r(x,y,b,b,0,'#738892'))).join('')+boxArt(k,f.spec)
+}
+let {cols,depth}=f.spec,a=r(0,0,w,depth,0,'#dfbd91')
+for(let j=0;j<=cols;j++){let [left,width]=shelfUpright(f.spec,j);a+=r(left,0,width,depth,0,'#7e5c40')}
+return a+boxArt(k,f.spec)
+}
+
+
+if(k===10){
+let t=f.depth??60
+return '<path d="M0 0H'+w+'V'+t+'H'+t+'V'+h+'H0Z" fill="#dbaf7c" stroke="#9c7249"/>'+
+r(w*.54,t*.17,w*.32,t*.12,1,'#394e51')+r(w*.58,t*.46,w*.24,t*.24,2,'#f8f4ed')+
+r(t*.21,h*.68,t*.55,h*.19,1,'#517d70')+r(t*.25,h*.65,t*.55,h*.19,1,'#fffaef')
+}
+if(k===11){
+let n=Math.min(60,Math.max(2,Math.round(w/7)))
+return r(0,0,w,h,2,'#b57551')+Array.from({length:n},(_,i)=>r((i+.1)*w/n,0,.8*w/n,h,1.5,'#ffdfbc')).join('')
+}
+if(k===21){
+let right=f.swing?.startsWith('R'),out=f.swing?.endsWith('O')
+return r(0,-7*d,w,7*d+h,0,'#f5f7f5','none')+'<g transform="translate('+(right?w:0)+' 0) scale('+(right?-1:1)+' '+(out?-1:1)+')">'+
+'<path d="M0 0H'+w+' A'+w+' '+w+' 0 0 1 0 '+w+'Z" fill="#b27d3214" stroke="#99602b" stroke-dasharray="4 2" stroke-width="'+d+'"/>'+
+r(0,0,h,w,0,'#c58f59','#84552e')+'<circle r="'+2.4*d+'" fill="#70421c"/></g>'
+}
+if(k===22)return r(0,-5*d,w,h+5*d,0,'#d4f4ff','#44819b')+'<path d="M0 0H'+w+'M'+w/2+' '+(-5*d)+'V'+h+'" stroke="#397891" stroke-width="'+1.6*d+'"/>'
+if(k===23||k===24){
+let s='<g transform="scale('+w/100+' '+h/100+')">',c='#353437'
+if(k===23){
+for(let l of [3,91])s+=r(l,4,6,92,2,c)+r(l-2,0,10,11,4,c)+r(l-2,89,10,11,4,c)
+s+=r(4.55,27.55,90.9,44.9,6,'#b8815d')+r(3,24,94,6,1,c)+r(12,46,76,3,1,'#976444')+r(12,59,76,3,1,'#976444')
+}else{
+for(let i=0;i<5;i++)s+='<g transform="rotate('+72*i+' 50 50)">'+r(47,50,6,44,2,c)+r(44,88,12,10,3,c)+'</g>'
+s+=r(15,15,70,65,13,c)+r(23,25,54,50,12,'#536071')+r(16,6,68,25,10,c)+r(30,8,40,14,6,'#d4734c')
+for(let l of [8,80])s+=r(l,32,12,39,5,c)
+}
+return s+'</g>'
+}
+if(k===12){
+let t=7*d
+return r(0,-t,w,t*1.15,0,'#f5f7f5','none')+'<rect width="'+w+'" height="'+h+'" fill="#39aab01a" stroke="#257c82" stroke-dasharray="5 3"/>'+
+'<path d="M0 '+(-t)+'V0H'+w+'V'+(-t)+'" stroke="#277f86" stroke-width="'+d+'" fill="none"/>'+
+'<text x="'+w/2+'" y="'+h/2+'" dominant-baseline="middle" text-anchor="middle" font-size="'+Math.min(12*d,h*.65,w*.36)+'" fill="#18646a">垭口</text>'
+}
+if(k===13)return '<ellipse cx="'+w/2+'" cy="'+h/2+'" rx="'+w*.49+'" ry="'+h*.49+'" fill="#fff7c8" stroke="#c7a553" stroke-width="2"/><ellipse cx="'+w/2+'" cy="'+h/2+'" rx="'+w*.38+'" ry="'+h*.38+'" fill="#fffdf1" stroke="#ebd58e"/>'
+if(k===14||k===15)return r(0,0,w,h,0,k===14?'#ce6231':'#3266a1','none')+'<g transform="scale('+w/9+' '+h/2+')"><rect x="0" y="-2" width="9" height="6" rx="1" fill="'+(k===14?'#ce6231':'#3266a1')+'"/><text x="4.5" y="2.5" text-anchor="middle" fill="white" font-size="4">'+(k===14?'电源':'网口')+'</text></g>'
+if(k===16)return r(0,0,w,h,2,'#344955')+r(w*.15,h*.65,w*.32,h*.09,1,'#6bdab5')
+if(k===17)return r(w*.26,0,w*.48,h,3,'#859197')+r(0,h*.3,w,h*.22,1,'#243039')+r(w*.32,h*.1,w*.36,h*.14,1,'#44545b')
+if(k>=18){
+let n=k===26?10:k===25?4:k===18?6:k===19?drawerCount(f):2
+return r(0,0,w,h,2,'#bd9065')+Array.from({length:n},(_,i)=>r(i*w/n,0,w/n,h,1,(k===18||k===26)?['#779991','#ebd5b8','#b97759'][i%3]:'#e2bc8b')+r((i+.32)*w/n,h*.83,w*.36/n,h*.06,1,'#856349')).join('')
+}
+let a='',wood='#d5aa78',cream='#fffbf2'
+if([0,4,9].includes(k)){
+let n=k?1:3,c=k?'#c78959':'#78998a',b=k?'#e1a879':'#a0bdac'
+a=r(0,0,W,H,10,c)
+for(let j=0;j<n;j++){
+let u=(W-26)/n,x=13+j*u
+a+=r(x,12,u,H-14,7,b)+r(x,4,u,H*.26,6,c)+r(x+3,5,u-6,H*.21,5,b)
+}
+for(let x of [0,W-13])a+=r(x,4,13,H-8,6,b)
+if(!k)a+='<g transform="translate(32 30) rotate(16)">'+r(-14,-14,29,29,5,cream)+'</g><g transform="translate(175 34) rotate(-14)">'+r(-14,-14,29,29,5,'#d99a65')+'</g>'
+}else if(k===2){
+a=r(0,0,W,H,6,wood)+r(3,9,174,198,6,cream)+r(12,16,73,39,7,'#f2ede3')+r(95,16,73,39,7,'#f2ede3')+r(1,60,178,149,5,'#b7c9c6')+r(1,59,178,22,4,'#dbe5e1')+r(1,162,178,34,2,'#ba7851')
+}else if(k===7){
+for(let j=0;j<11;j++)a+='<ellipse cx="22" cy="13" rx="5.2" ry="12" fill="'+['#457558','#7c9c57','#99b872'][j%3]+'" transform="rotate('+j*137+' 22 22)"/>'
+}else{
+a=r(0,0,W,H,k===1?16:3,wood)
+for(let j=6;j<H-3;j+=6)a+=r(6,j,W-12,.6,0,'#fff3','none')
+if([3,6].includes(k))for(let j=0;j<4;j++)a+=r(j*W/4,0,W/4,H,2,'#fff1')+r(j*W/4+W/8-5,H-5,10,2,1,'#846444')
+if([1,5,8].includes(k))a+=r(W*.25,H*.28,24,17,1,cream)+r(W*.25+2,H*.28-3,22,16,1,'#526a66')+r(W*.65,H*.45,11,11,6,cream)+r(W*.65+2,H*.45+2,7,7,4,'#734a31')
+if(k===6)a+=r(30,16,120,6,2,'#303737')
+}
+return '<g transform="scale('+w/W+' '+h/H+')">'+a+'</g>'
+}
+// 名称作为普通文本显示，避免在 SVG 和菜单中解释成标签。
+// 旧方案没有颜色字段时沿用紫色。只接受六位十六进制颜色，避免把导入文件中的任意字符串写入 SVG。
+const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)
+const boxColor=b=>validColor(b.color)?b.color:'#b49cda'
+const boxRGB=b=>parseInt(boxColor(b).slice(1),16)
+function boxInk(b){
+let n=boxRGB(b)
+return (n>>16)*.299+(n>>8&255)*.587+(n&255)*.114>145?'#182331':'#ffffff'
+}
+$('blockColor').onchange=e=>{
+let f=cur()
+if(f?.k!==29||e.target.value===boxColor(f))return
+remember();f.color=e.target.value;render()
+}
+const escapeName=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+$('blockTitle').onchange=()=>{remember();cur().title=$('blockTitle').value.trim();render()}
+const cm=n=>Math.round(n*10)/10
+const swingNames={LI:'左铰内开',RI:'右铰内开',LO:'左铰外开',RO:'右铰外开'}
+// 沿用原五屉柜编号 19，旧存档没有 drawers 时按 5 屉显示。只改变抽屉分布，外廓和占地不变。
+function drawerCount(f){return f.drawers??5}
+$('drawerCount').onchange=e=>{
+let f=cur(),n=e.target.valueAsNumber
+if(f?.k!==19)return
+if(!Number.isInteger(n)||n<1||n>20){
+e.target.value=drawerCount(f);$('note').textContent='抽屉数量请输入 1～20 的整数';return
+}
+if(n===drawerCount(f))return
+remember();f.drawers=n;render()
+}
+$('drawerCount').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+const thumb=k=>k===21?'<svg viewBox="-8 -10 106 108">'+art(21,90,4)+'</svg>':'<svg viewBox="-8 -8 116 96">'+ '<g transform="translate(50 40) scale('+Math.min(96/catalogue[k][1],76/catalogue[k][2])+') translate('+(-catalogue[k][1]/2)+' '+(-catalogue[k][2]/2)+')">'+art(k,...catalogue[k].slice(1))+'</g></svg>'
+// 单位均为厘米。顺序与家具库一致，默认值仅用于试摆，可按实测值修改。
+const heights=[85,45,100,220,85,75,55,120,75,85,75,60,210,10,9,9,5,165,100,110,100,210,140,132.5,125,85,200,125,180,40,60,71,60,166,30]
+let ceiling=280
+const item=(k,x,y)=>({k,x,y,w:catalogue[k][1],h:catalogue[k][2],a:0,height:heights[k],z:k===34?220:k===32?110:k===22?90:k===11?15:k===14||k===15?30:k===13?ceiling-heights[k]:0,...(k===17?{bare:true}:k===10?{depth:60}:k===21?{swing:"LI"}:{})})
+// 底面正好落在另一件物品的顶面时不相撞，例如路由器距地 75，桌面高 75。
+const overlapHeight=(a,b)=>a.z<b.z+b.height&&b.z<a.z+a.height
+let W=480,H=360,F=[item(0,135,20),item(1,185,155),item(6,150,312),item(7,40,30),{...item(4,370,137),a:90}],idx=0,stack=[],drag=null
+const board=$('board'),cur=()=>F[idx],nameOf=f=>f.k===19?'抽屉柜（'+drawerCount(f)+' 屉）':f.k===28&&f.spec?.metal?'铝型材架':f.tv?catalogue[f.k][0]+' + 电视':f.k===29&&f.title?f.title:catalogue[f.k][0],size=f=>f.a%180?[f.h,f.w]:[f.w,f.h]
+const bounds=f=>{let [w,h]=size(f);return [f.x,f.y,cm(W-f.x-w),cm(H-f.y-h)]}
+// 两件家具仅贴边时允许摆放，例如沙发止于 210 cm，边柜从 210 cm 开始。
+const opening=f=>[12,21,22].includes(f.k)
+const mounted=f=>[11,12,14,15,21,22,32,34].includes(f.k)
+// 根据绕行方向确定墙的室内侧。顺时针画的第一段向右时，设备朝下；反向画同一面墙仍朝下。
+function sides(){
+let lines=edges(room||[[0,0],[W,0],[W,H],[0,H],[0,0]])
+let clockwise=lines.reduce((s,[[x,y],[u,v]])=>s+x*v-u*y,0)>0
+return lines.map(([[x,y],[u,v]])=>{
+let vertical=x===u,a=vertical?(v>y?90:270):(u>x?0:180)
+return {x:Math.min(x,u),y:Math.min(y,v),vertical,a:clockwise?a:(a+180)%360,len:Math.abs(x-u)+Math.abs(y-v)}
+})
+}
+// 偏移始终从左端或上端量起。例如右墙上偏移 40、厚 15 的暖气片，左边界为房宽减 15。
+function attach(f,wall,offset){
+let walls=sides()
+f.wall=clamp(wall,walls.length-1)
+let s=walls[f.wall]
+f.offset=cm(clamp(offset,s.len-f.w));f.a=s.a
+f.x=cm(s.x+(s.vertical?0:f.offset)-(s.a===90?f.h:0))
+f.y=cm(s.y+(s.vertical?f.offset:0)-(s.a===180?f.h:0))
+}
+function addMounted(f){
+let fallback
+for(let [i,s] of sides().entries()){
+if(s.len<f.w)continue
+let ends=F.flatMap(parts).map(p=>s.vertical?p.y+p.h-s.y:p.x+p.w-s.x)
+for(let n of [0,...ends,s.len-f.w]){
+attach(f,i,n)
+if(!fits(f))continue
+fallback??={...f}
+if(!F.some(g=>hit(f,g)))return f
+}
+}
+if(fallback)return fallback
+attach(f,0,0);return f
+}
+// L 桌按两块不重叠矩形计算。160×140、桌深 60 时，右下 100×80 的缺口可放椅子。
+const isRack=f=>f.k===17||f.k===23
+// 组合以架子中心为基准。例：79.2 cm 双杆架挂 123 cm 电视，两边各伸出 21.9 cm。
+function tvPieces(f){
+let {baseW,baseT,w,h,height,bottom}=f.tv
+let rack={...f,w:baseW,height:baseT,bare:true}
+delete rack.tv
+let screen={...item(31,0,0),w,h,height,z:f.z+bottom,a:f.a}
+let [W,H]=size(f),offset=(f.h*(f.k===23?.36:.56)+h/2)-f.h/2
+for(let piece of [rack,screen]){
+let [u,v]=size(piece),d=piece===screen?offset:0
+piece.x=cm(f.x+(W-u)/2+[0,-d,0,d][f.a/90])
+piece.y=cm(f.y+(H-v)/2+[d,0,-d,0][f.a/90])
+}
+return [rack,screen]
+}
+function tvSize(t){
+return {w:Math.max(t.baseW,t.w),height:Math.max(t.baseT,t.bottom+t.height)}
+}
+function tvIssue(k,depth,t){
+if(t.h>depth*(k===23?.64:.44)+1e-6)return '电视太厚，超出架子前沿'
+if(t.bottom>=t.baseT||t.bottom+t.height<t.baseT*.69)return '电视需要与支架上部相交，请调整屏底高度'
+if(k===23&&t.bottom<t.baseT*520/1325)return '电视底边不能低于层板'
+if(t.bottom+t.height>5000)return '组合高度超出范围'
+}
+function showTV(f){
+$('tvPanel').hidden=!isRack(f)&&f.k!==31
+if($('tvPanel').hidden)return
+$('tvTitle').textContent=f.tv?'已组合 · 同步移动和旋转':'电视与支架组合'
+$('tvChoice').hidden=!!f.tv
+$('tvFields').hidden=!f.tv
+$('tvJoin').textContent=f.tv?'拆分电视和架子':'居中组合'
+if(f.tv){
+for(let [id,key] of Object.entries(tvKeys))$(id).value=f.tv[key]
+return
+}
+let options=F.flatMap((g,j)=>!g.tv&&(isRack(f)?g.k===31:isRack(g))?[new Option((j+1)+' · '+nameOf(g)+' '+g.w+' × '+g.height+' cm',j)]:[])
+options.push(new Option(isRack(f)?'新增电视 · 123 × 71 cm':'新增双杆电视架','new'))
+$('tvSource').replaceChildren(...options)
+}
+const tvKeys={tvW:'w',tvT:'height',tvD:'h',tvZ:'bottom'}
+for(let [id,key] of Object.entries(tvKeys)){
+let input=$(id)
+input.min=key==='bottom'?0:1;input.max=5000;input.step=1
+input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+input.onchange=()=>{
+let f=cur(),t={...f.tv,[key]:input.valueAsNumber}
+let issue=(!input.value||!input.validity.valid)?'请填写范围内的整数厘米':tvIssue(f.k,f.h,t)
+if(issue){render();$('note').textContent=issue;return}
+transform(g=>Object.assign(g,{tv:t},tvSize(t)))
+}
+}
+$('tvJoin').onclick=()=>{
+let f=cur()
+if(f.tv){
+let [rack,screen]=tvPieces(f)
+// 移动架拆分后保持裸架，避免再次画出旧版示意屏。
+// 拆分后保留电视的安装高度，复用家具自动找位，撤销一次恢复整个组合。
+let previous=snapshot()
+F[idx]=rack;add(screen);stack[stack.length-1]=previous
+return
+}
+let j=$('tvSource').value
+let other=j==='new'?item(isRack(f)?31:23,f.x,f.y):F[+j]
+let [rack,screen]=isRack(f)?[f,other]:[other,f]
+if(j==='new'&&f.k===31)rack.a=f.a
+let t={baseW:rack.w,baseT:rack.height,w:screen.w,h:screen.h,height:screen.height,bottom:Math.round(rack.height*.82-screen.height/2)}
+t.bottom=Math.max(t.bottom,rack.k===23?Math.ceil(rack.height*520/1325):0)
+let issue=tvIssue(rack.k,rack.h,t)
+if(issue){$('note').textContent=issue;return}
+let group={...rack,tv:t,...tvSize(t)},[w,h]=size(rack),[u,v]=size(group)
+group.x+= (w-u)/2;group.y+=(h-v)/2;contain(group)
+remember()
+F[idx]=group
+if(j!=='new'){removeItem(+j);if(+j<idx)idx--}
+render()
+}
+// 以整组外接矩形为旋转基准，同时保留桌面和后板之间的真实间隙与高度。
+function deskParts(f){
+let p=f.spec,d=rearDepth(p),{x,y,w,h}=f
+let boxes=[{x:0,y:d,w,h:cm(h-d),z:0,height:dimensions(27,{...p,boxes:p.boxes.filter(b=>b.place!=='rear')})[2]}]
+for(let b of accessories(27,p))if(b.place==='rear')boxes.push({...b,y:cm(b.y+d)})
+return rotatedParts(f,boxes)
+}
+function rotatedParts(f,boxes){
+let {x,y,w,h}=f
+return boxes.map(b=>{
+let {x:l,y:t,w:u,h:v}=b
+if(f.a===90)[l,t,u,v]=[h-t-v,l,v,u]
+if(f.a===180)[l,t]=[w-l-u,h-t-v]
+if(f.a===270)[l,t,u,v]=[t,w-l-u,v,u]
+return {x:cm(x+l),y:cm(y+t),w:u,h:v,z:cm(f.z+b.z),height:b.height}
+})
+}
+function parts(f){
+if(f.k===28&&f.h>f.spec.depth){
+let body={x:0,y:0,z:0,w:f.w,h:f.spec.depth,height:f.height}
+return rotatedParts(f,[body,...accessories(28,f.spec).filter(b=>b.y+b.h>f.spec.depth)])
+}
+if(f.k===27&&rearDepth(f.spec))return deskParts(f)
+if(f.tv)return tvPieces(f).flatMap(p=>parts(p).map(r=>({...r,z:p.z,height:p.height})))
+let [w,h]=size(f),{x,y}=f
+if(f.k!==10)return [{x,y,w,h}]
+let depth=f.depth,right=f.a===90||f.a===180,bottom=f.a>=180
+return [{x,y:bottom?y+h-depth:y,w,h:depth},{x:right?x+w-depth:x,y:bottom?y:y+depth,w:depth,h:h-depth}]
+}
+// 面向墙时辨别左右。上墙、右墙以偏移小的一端为左，下墙、左墙刚好相反。
+function hingeAtStart(f){return (f.a<180)===f.swing.startsWith('L')}
+function leaf(f){
+let s=sides()[f.wall],start=hingeAtStart(f),out=f.swing.endsWith('O')
+let n=f.offset+(start?0:f.w),x=s.x+(s.vertical?0:n),y=s.y+(s.vertical?n:0)
+let along=start?1:-1,normal=([0,270].includes(f.a)?1:-1)*(out?-1:1)
+return {x,y,dx:s.vertical?normal:along,dy:s.vertical?along:normal,vertical:s.vertical}
+}
+// 90 cm 的门扇扫过四分之一圆。只看方框会误报距铰链横纵各 80 cm 的椅子。
+function swept(f,g){
+if(f.k!==21||f.swing.endsWith('O'))return false
+let {x,y,dx,dy}=leaf(f)
+return parts(g).some(p=>{
+let l=dx>0?p.x-x:x-p.x-p.w,b=dy>0?p.y-y:y-p.y-p.h
+return (p.z===undefined||overlapHeight(f,p))&&l+p.w>0&&b+p.h>0&&Math.hypot(Math.max(0,l),Math.max(0,b))<f.w
+})
+}
+function hit(f,g){
+if(f.tv)return tvPieces(f).some(p=>hit(p,g))
+if(g.tv)return tvPieces(g).some(p=>hit(f,p))
+// 椅子收进桌下时允许平面占地相交，保留柜子、门扇和其他家具的碰撞规则。
+if(([4,9,24].includes(f.k)&&[1,5,8,10,27].includes(g.k))||([4,9,24].includes(g.k)&&[1,5,8,10,27].includes(f.k)))return false
+if(!overlapHeight(f,g))return false
+// 例如 60 cm 高的柜子可以放入 75 cm 高的书桌下，实际检查桌板和支腿。
+if([29,30].includes(g.k)&&[1,5,8,10,27,28].includes(f.k))return hit(g,f)
+if([29,30].includes(f.k)&&[1,5,8,10,27,28].includes(g.k)){
+let [w,h]=size(f)
+return volumes(g).some(q=>intersects([f.x,f.y,f.z,f.x+w,f.y+h,f.z+f.height],q))
+}
+return swept(f,g)||swept(g,f)||parts(f).some(a=>parts(g).some(b=>overlapHeight(a.z===undefined?f:a,b.z===undefined?g:b)&&a.x<cm(b.x+b.w)&&b.x<cm(a.x+a.w)&&a.y<cm(b.y+b.h)&&b.y<cm(a.y+a.h)))
+}
+function fits(f){return (!mounted(f)||f.w<=sides()[f.wall].len)&&parts(f).every(p=>fitsRect({...p,a:0}))}
+// 起点可任意选取。草稿允许负坐标，应用时才平移到左上角为 (0,0) 的外接矩形。
+let room=null,draft,historyWalls,dir=0,corner=null
+const vector=[[1,0],[0,1],[-1,0],[0,-1]],same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+const closed=p=>p.length>3&&same(p[0],p.at(-1))
+const edges=p=>p.slice(1).map((b,i)=>[p[i],b])
+const area=p=>Math.abs(edges(p).reduce((sum,[[x,y],[u,v]])=>sum+x*v-u*y,0))/2
+function box(p){
+let xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x=Math.min(...xs),y=Math.min(...ys)
+return [x,y,Math.max(...xs)-x,Math.max(...ys)-y]
+}
+function check(p){
+let [,,w,h]=box(p)
+if(w>5000||h>5000)return '户型总宽和总深不能超过 5000 cm'
+let lines=edges(p)
+for(let i=0;i<lines.length;i++){
+let [a,b]=lines[i]
+if(same(a,b)||a[0]!==b[0]&&a[1]!==b[1])return '每段墙必须水平或竖直，长度至少 1 cm'
+for(let j=0;j<i;j++){
+let [c,d]=lines[j]
+// 水平、竖直线段的包围盒相交即墙体相交。仅相邻两段可以共用一个端点。
+let overlap=[0,1].map(k=>Math.min(Math.max(a[k],b[k]),Math.max(c[k],d[k]))-Math.max(Math.min(a[k],b[k]),Math.min(c[k],d[k])))
+if(overlap.some(n=>n<0))continue
+if(j===i-1||closed(p)&&i===lines.length-1&&j===0){
+if(overlap.some(n=>n>0))return '不能沿上一段原路折返'
+if((a[0]===b[0])!==(c[0]===d[0]))continue
+return '相邻墙段请转直角，同方向请合并为一段'
+}
+return '墙体不能交叉、重叠或接触已有墙角'
+}
+}
+return ''
+}
+// 例如 L 形凹口从 (300,240) 开始。允许柜子右边贴着 x=300，越过 1 cm 即穿墙。
+// 先排除穿过家具内部的墙，再用中心点向右的射线判定内外，避免仅查四角漏掉 U 形凹槽。
+function fitsRect(f){
+if(bounds(f).some(n=>n<0))return false
+if(!room)return true
+let {x,y}=f,[w,h]=size(f),inside=false
+for(let [[a,b],[u,v]] of edges(room)){
+if(Math.max(a,u)>x&&Math.min(a,u)<cm(x+w)&&Math.max(b,v)>y&&Math.min(b,v)<cm(y+h))return false
+if(a===u&&a>x+w/2&&(b>y+h/2)!==(v>y+h/2))inside=!inside
+}
+return inside
+}
+const editor=$('editor'),preview=$('preview')
+function pick(k){
+dir=k
+$('directions').innerHTML=['→ 右','↓ 下','← 左','↑ 上'].map((s,i)=>'<button type="button" data-dir="'+i+'" class="'+(dir===i?'active':'')+'">'+s+'</button>').join('')
+}
+$('directions').onclick=e=>{if(e.target.dataset.dir!=null){pick(+e.target.dataset.dir);$('length').focus()}}
+function showWalls(message=''){
+let done=closed(draft),[x,y,w,h]=box(draft),[a,b]=draft.at(-1),[u,v]=draft[0]
+let scale=Math.max(1,w,h)/360
+if(!corner)preview.setAttribute('viewBox',[x-55*scale,y-48*scale,w+110*scale,h+96*scale].join(' '))
+let s='<polyline points="'+draft.join(' ')+'" stroke="#185d50" stroke-width="'+5*scale+'" fill="'+(done?'#d7ede4':'none')+'"/>'
+if(draft.length===1)s+='<text x="0" y=".067" text-anchor="middle" font-size=".04" fill="#126854">起点</text>'
+edges(draft).forEach(([[l,t],[r,b]],i)=>{
+let vertical=l===r
+s+='<text transform="translate('+((l+r)/2)+' '+((t+b)/2)+') rotate('+(vertical?-90:0)+')" y="'+(-9*scale)+'" text-anchor="middle" font-size="'+14*scale+'" fill="#203b34" style="paint-order:stroke;stroke:#f6faf8;stroke-width:'+4*scale+'px">'+(i+1)+' · '+(Math.abs(l-r)+Math.abs(t-b))+'</text>'
+})
+draft.slice(0,done?-1:undefined).forEach(([x,y],i)=>{
+s+='<circle data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="'+(draft.length===1?.022:7*scale)+'" fill="'+(i===0?'#dc8444':'#14876e')+'" stroke="white" stroke-width="'+2*scale+'" style="cursor:'+(done?'move':'default')+'"/>'
+})
+preview.innerHTML=s
+$('segment').hidden=done;$('apply').disabled=!done||!!message
+$('closePath').hidden=done;$('closePath').disabled=draft.length<4||a!==u&&b!==v
+$('back').disabled=!historyWalls.length
+$('hint').style.color=message?'#bc3925':'#126854'
+$('hint').textContent=message||(done?'已闭合 · '+(area(draft)/10000).toFixed(2)+' m² · 拖动圆点调整墙角':draft.length===1?'橙色为起点，请输入第一段墙长。':'已画 '+(draft.length-1)+' 段，回到起点还需 '+[a!==u?(a>u?'向左 ':'向右 ')+Math.abs(a-u):'',b!==v?(b>v?'向上 ':'向下 ')+Math.abs(b-v):''].filter(Boolean).join('、')+' cm')
+}
+function update(p){
+let error=check(p)
+if(error){showWalls(error);return}
+historyWalls.push(draft);draft=p;$('length').value='';showWalls()
+}
+$('walls').onclick=()=>{
+draft=room||[[0,0]];historyWalls=[];pick(0);$('length').value='';editor.showModal();showWalls()
+}
+$('example').onclick=()=>update([[0,0],[480,0],[480,240],[300,240],[300,360],[0,360],[0,0]])
+$('restart').onclick=()=>{pick(0);update([[0,0]])}
+$('cancel').onclick=()=>editor.close()
+$('back').onclick=()=>{draft=historyWalls.pop();showWalls()}
+$('segment').onsubmit=e=>{
+e.preventDefault()
+let n=$('length').valueAsNumber
+update([...draft,draft.at(-1).map((v,k)=>v+n*vector[dir][k])])
+}
+$('closePath').onclick=()=>update([...draft,draft[0]])
+preview.onpointerdown=e=>{
+if(!closed(draft)||corner||e.target.dataset.i==null)return
+corner={i:+e.target.dataset.i,p:draft,id:e.pointerId}
+preview.setPointerCapture(e.pointerId)
+}
+preview.onpointermove=e=>{
+if(!corner||corner.id!==e.pointerId)return
+let {i,p}=corner,n=p.length-1,q=p.map(a=>a.slice()),point=new DOMPoint(e.clientX,e.clientY).matrixTransform(preview.getScreenCTM().inverse())
+// 移动拐角时同步调整两边的邻点，保持相邻墙垂直，例如向右拖 10 cm 会整体平移该竖墙。
+q[i]=[Math.round(point.x),Math.round(point.y)]
+for(let j of [(i+n-1)%n,(i+1)%n]){
+let k=p[j][0]===p[i][0]?0:1
+q[j][k]=q[i][k]
+}
+q[n]=q[0];draft=q;showWalls(check(q))
+}
+preview.onlostpointercapture=()=>{
+if(!corner)return
+let old=corner.p;corner=null
+if(check(draft))draft=old
+else if(!same(old[0],draft[0])||draft.some((a,i)=>!same(a,old[i])))historyWalls.push(old)
+showWalls()
+}
+$('apply').onclick=()=>{
+if(!closed(draft)||check(draft))return
+remember()
+let [x,y,w,h]=box(draft)
+room=draft.map(([a,b])=>[a-x,b-y]);W=w;H=h
+editor.close();render()
+}
+$('rectangle').onclick=()=>{remember();room=null;F.forEach(contain);render()}
+
+// 标注记录房间厘米坐标，和家具一起存档。例 (20,30) 到 (80,110) 的斜线为 100 cm。
+let marks=[],tile=0,measuring=false,rulerStart=null,rulerHover=null
+function setMeasuring(on){
+walkPicking=null
+if(on)erasing=false
+measuring=on;rulerStart=rulerHover=null
+$('ruler').classList.toggle('active',on);board.style.cursor=on?'crosshair':''
+$('rulerHint').hidden=!on
+$('rulerHint').textContent='依次点击起点和终点。Shift 限制水平/垂直，Esc 取消。可点已有标注删除。'
+draw()
+}
+$('ruler').onclick=()=>setMeasuring(!measuring)
+$('tile').onchange=()=>{
+let n=$('tile').valueAsNumber
+if(!Number.isInteger(n)||n!==0&&(n<10||n>300)){$('tile').value=tile;return}
+remember();tile=n;draw()
+}
+function rulerPoint(e){
+let p=point(e),step=$('snap').classList.contains('active')?5:1
+p={x:cm(clamp(Math.round(p.x/step)*step,W)),y:cm(clamp(Math.round(p.y/step)*step,H))}
+if(e.shiftKey&&rulerStart){
+if(Math.abs(p.x-rulerStart.x)>Math.abs(p.y-rulerStart.y))p.y=rulerStart.y
+else p.x=rulerStart.x
+}
+return p
+}
+function markSVG(m,i,scale,preview=false){
+let [x,y,u,v]=m,length=cm(Math.hypot(u-x,v-y))
+let angle=Math.atan2(v-y,u-x)*180/Math.PI
+if(angle>90||angle< -90)angle+=180
+let t=10*scale
+return '<g '+(preview?'pointer-events="none"':'data-mark="'+i+'" style="cursor:pointer"')+'>'+
+'<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="transparent" stroke-width="'+18*scale+'"/>'+
+'<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="#b96b29" stroke-width="'+1.5*scale+'" stroke-dasharray="'+(preview?'4 3':'none')+'"/>'+
+'<g transform="translate('+x+' '+y+') rotate('+angle+')"><path d="M0 '+(-5*scale)+'v'+10*scale+'" stroke="#b96b29"/></g>'+
+'<g transform="translate('+u+' '+v+') rotate('+angle+')"><path d="M0 '+(-5*scale)+'v'+10*scale+'" stroke="#b96b29"/></g>'+
+'<g transform="translate('+((x+u)/2)+' '+((y+v)/2)+') rotate('+angle+')"><rect x="'+(-23*scale)+'" y="'+(-16*scale)+'" width="'+46*scale+'" height="'+15*scale+'" rx="'+3*scale+'" fill="#fff8ed"/><text y="'+(-6*scale)+'" text-anchor="middle" font-size="'+t+'" font-family="system-ui" fill="#8b4b1e">'+length+' cm</text></g></g>'
+}
+
+function snapshot(){return JSON.stringify([W,H,F,idx,room,ceiling,marks,tile,hiddenPairs])}
+function remember(s=snapshot()){stack.push(s);if(stack.length>80)stack.shift()}
+function clamp(v,m){return Math.max(0,Math.min(v,m))}
+function contain(f){if(mounted(f))return attach(f,f.wall,f.offset);let [w,h]=size(f);f.x=cm(clamp(f.x,W-w));f.y=cm(clamp(f.y,H-h))}
+function add(f){
+remember()
+if(mounted(f)){idx=F.push(addMounted(f))-1;if(view==='elev')sideIndex=cur().wall;render();return}
+if(f.k===30&&cur()&&[5,8,10,27].includes(cur().k)){
+let desk=cur(),[w,h]=size(desk)
+for(let x of [desk.x+Math.round((w-f.w)/2),desk.x+10])for(let y of [desk.y+10,desk.y+Math.round((h-f.h)/2)]){
+let candidate={...f,x:cm(x),y:cm(y)}
+if(x+f.w<=desk.x+w&&y+f.h<=desk.y+h&&fits(candidate)&&!F.some(g=>hit(candidate,g))){
+idx=F.push(candidate)-1;render();return
+}
+}
+}
+f.x=0;f.y=0
+// 只需尝试靠墙或紧邻已有家具的空位。例如 120 cm 宽的桌子从 20 开始，右边缘就是 140。
+outer:for(let y of [0,...(room||[]).map(p=>p[1]),...F.flatMap(parts).map(g=>g.y+g.h)])for(let x of [0,...(room||[]).map(p=>p[0]),...F.flatMap(parts).map(g=>g.x+g.w)]){
+let p={...f,x:cm(x),y:cm(y)}
+if(!fits(p))continue
+if(!fits(f))f=p
+if(!F.some(g=>hit(p,g))){f=p;break outer}
+}
+idx=F.push(f)-1;render()
+}
+function transform(fn){
+let f=cur(),[w,h]=size(f);remember();fn(f)
+let [u,v]=size(f);f.x+=Math.round((w-u)/2);f.y+=Math.round((h-v)/2);contain(f);render()
+}
+function render(){
+$('ceiling').value=ceiling
+for(let g of F){
+if(mounted(g))attach(g,g.wall,g.offset)
+if(g.k===13)g.z=ceiling-g.height
+}
+$('rw').disabled=$('rh').disabled=!!room;$('rectangle').hidden=!room
+$('walls').textContent=room?'编辑墙体':'逐段画墙'
+$('px').parentElement.firstChild.textContent=room?'距最左边界 (cm)':'距左墙 (cm)'
+$('py').parentElement.firstChild.textContent=room?'距最上边界 (cm)':'距上墙 (cm)'
+$('help').querySelector('small').firstChild.textContent=room?'位置从户型外接矩形的左上角计算。':'拖动家具调整位置，虚线表示四向最近净距。'
+$('rw').value=W;$('rh').value=H;$('undo').disabled=!stack.length
+$('area').textContent=((room?area(room):W*H)/10000).toFixed(2)+' m²'
+let f=cur();$('props').hidden=!f
+if(f){
+let wall=mounted(f)
+showTV(f)
+$('drawerField').hidden=f.k!==19
+if(f.k===19)$('drawerCount').value=drawerCount(f)
+$('blockName').hidden=f.k!==29
+$('blockTitle').value=f.title||'';if(f.k===29)$('blockColor').value=boxColor(f)
+$('editDesign').hidden=!special(f)
+for(let id of ['fw','fh','height'])$(id).disabled=special(f)||!!f.tv
+$('direction').hidden=f.k!==21
+if(f.k===21)$('swing').value=f.swing
+$('z').parentElement.firstChild.textContent=f.k===22?'窗台离地 (cm)':'底部离地 (cm)'
+$('itemHint').hidden=!!f.tv||![21,23].includes(f.k)
+$('itemHint').textContent=f.k===21?'平面弧线表示开门范围。3D 显示开启状态，立面显示关门状态。外开请另核对室外空间。':'参考图裸架，不含电视。层板 '+cm(f.w*720/792)+' × '+cm(f.h*220/490)+' cm，板面距地 '+cm(f.z+f.height*520/1325)+' cm。'
+for(let id of ['fw','fh','height'])$(id).step=[23,27,28,29,30].includes(f.k)?'0.1':'1'
+$('position').hidden=wall;$('mount').hidden=!wall;$('desk').hidden=f.k!==10;$('rotate').hidden=wall
+$('fw').parentElement.firstChild.textContent=['横边总长','暖气宽度','开口宽度'][f.k-10]||'宽度'
+$('fh').parentElement.firstChild.textContent=({10:'竖边总长',11:'凸出厚度',12:'通行预留',21:'门扇厚度',22:'窗框深度',32:'凸出厚度',34:'凸出厚度'})[f.k]||'进深'
+for(let id of ['fw','fh'])$(id).parentElement.firstChild.textContent+=' (cm)'
+if(f.k===10)$('depth').value=f.depth
+if(wall){
+let walls=sides()
+$('wall').innerHTML=walls.map((s,i)=>'<option value="'+i+'">第 '+(i+1)+' 段 · '+(s.vertical?'竖':'横')+'墙 '+s.len+' cm</option>').join('')
+$('wall').value=f.wall;$('offset').value=f.offset
+$('offset').parentElement.firstChild.textContent=walls[f.wall].vertical?'距墙段上端 (cm)':'距墙段左端 (cm)'
+$('mountHint').textContent='在平面图拖动圆点或物件，自动吸附到最近墙段。'+(f.k===12?'虚线内请预留通行空间。':'换墙时保留离地高度。')
+}
+$('height').value=f.height;$('z').value=f.z;$('z').disabled=[12,13,21].includes(f.k)
+$('vertical').textContent=(f.k===27&&rearDepth(f.spec)?'桌后预留 '+rearDepth(f.spec)+' cm · ':'')+'离地范围 '+f.z+' ～ '+cm(f.z+f.height)+' cm'+(f.k===13?' · 随层高贴顶':f.k===12?' · 高度为净高':'')
+if(f.k===28)for(let b of f.spec.boxes||[])if(!b.parked&&overhang(f.spec,b)>0)$('vertical').textContent+=' · '+extensionText(f.spec,b)
+$('selected').innerHTML=(special(f)||f.tv||f.k===29||f.k===19?'<svg viewBox="0 0 '+f.w+' '+f.h+'">'+art(f.k,f.w,f.h,f)+'</svg>':thumb(f.k))+'<div>'+escapeName(nameOf(f))+'<small>占地 '+size(f).join(' × ')+' cm</small></div>'
+$('px').value=f.x;$('py').value=f.y;$('fw').value=f.w;$('fh').value=f.h
+}
+$('count').textContent='已摆放家具（'+F.length+'）'
+$('list').innerHTML=F.map((g,j)=>'<button class="'+(idx===j?'active':'')+'" data-j="'+j+'">'+escapeName(nameOf(g))+'<small>'+size(g).join(' × ')+'</small></button>').join('')
+$('note').textContent=''
+draw()
+}
+// 三个视图共用厘米坐标。每个模型在自身宽、深、高归一化坐标中分块，再按俯视图的角度旋转。
+function model(f,put){
+if(f.tv){for(let p of tvPieces(f))model(p,put);return}
+let {k,x,y,w,h,z,height:t,a}=f
+let tag,behind=k===27?rearDepth(f.spec):0
+function block(l,b,c,u,v,r,color){
+let X=l*w,Y=b*h+behind,U=u*w,V=v*h+behind
+if(a===90)[X,Y,U,V]=[h-V,X,h-Y,U]
+if(a===180)[X,Y,U,V]=[w-U,h-V,w-X,h-Y]
+if(a===270)[X,Y,U,V]=[Y,w-U,V,w-X]
+put(x+X,y+Y,z+c*t,x+U,y+V,z+r*t,color,tag)
+}
+let wood=0xd3a474,dark=0x946e50,white=0xfff8eb,metal=0x435258
+if(k===34){
+block(0,0,0,1,.97,1,0xf1f4f0)
+block(.025,.97,.08,.975,1,.25,0x566e6c)
+block(.05,1,.12,.95,1.01,.15,0xc9d6cf)
+block(.82,.97,.53,.93,1,.58,0x73bda6)
+return
+}
+if(k===33){
+// 外廓采用用户实测 86×38×166 cm。左柜、右开放格、顶层的比例参照照片，装饰不计入额外占地。
+let cream=0xeee8d6,timber=0x805331,edge=0x68422a,glass=0x82908a
+for(let l of [.03,.90])for(let b of [.08,.83])block(l,b,0,l+.065,b+.085,.035,edge)
+block(0,0,.035,1,1,.065,cream)
+block(.025,0,.065,.975,.04,.93,cream)
+for(let l of [.025,.675,.945])block(l,0,.065,l+.03,.96,l===.945?.96:.78,cream)
+for(let z of [.067,.25,.44,.62])block(.705,.04,z,.945,.97,z+.017,cream)
+for(let z of [.07,.29,.50])block(.055,.04,z,.675,.89,z+.015,cream)
+// 左侧门框与上下分区，玻璃以低饱和半透明色调示意。
+block(.055,.89,.32,.675,.91,.75,glass)
+block(.055,.91,.07,.675,.965,.32,cream)
+block(.055,.965,.09,.675,1,.30,0xe2dbc7)
+for(let l of [.055,.635])block(l,.91,.30,l+.04,.995,.76,cream)
+for(let z of [.30,.735])block(.055,.91,z,.675,.995,z+.025,cream)
+for(let z of [.46,.60])block(.095,.912,z,.635,.92,z+.009,0xb8c6bb)
+block(.645,.995,.35,.665,1,.375,0x665c4a)
+block(.645,.995,.70,.665,1,.72,0x665c4a)
+block(.005,0,.775,.70,1,.80,timber)
+block(.005,.96,.775,.70,1,.79,edge)
+block(.35,0,.925,.985,1,.948,timber)
+for(let l of [.35,.95]){
+block(l,0,.80,l+.035,.14,.925,timber)
+block(l,0,.948,l+.035,.15,1,timber)
+}
+block(.35,0,.985,.985,.10,1,timber)
+return
+}
+if(k===32){
+block(0,0,0,1,.99,1,0xe0bc8a)
+// 孔位仅作外观示意，碰撞按整板计算。例如 80 × 60 cm 板显示 16 列、12 行。
+let nx=Math.max(1,Math.min(24,Math.round(w/5))),ny=Math.max(1,Math.min(18,Math.round(t/5)))
+for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)block((i+.34)/nx,.99,(j+.34)/ny,(i+.66)/nx,1,(j+.66)/ny,0x735437)
+return
+}
+if(k===31){block(0,0,0,1,.96,1,0x202b34);block(.014,.96,.025,.986,1,.975,0x337688);return}
+if(k===29){block(0,0,0,1,1,1,boxRGB(f));return}
+if(k===30){
+block(0,0,0,1,.96,1,metal)
+for(let i=0;i<3;i++){
+block(.015,.96,i/3+.01,.985,.99,(i+1)/3-.01,0xced9dd)
+block(.35,.99,i/3+.24,.65,1,i/3+.27,metal)
+}
+return
+}
+if(special(f))for(let b of accessories(k,f.spec)){
+let unit=(l,d,c,u,v,r,color)=>block(l/w,d/h,c/t,u/w,v/h,r/t,color)
+if(k===27&&isPeg(b))model({...item(32,b.x,b.y),w:b.w,h:b.h,height:b.height,z:b.z},unit)
+else if(['left','right','cabinet'].includes(b.place))model({...item(30,b.x,b.y),w:b.w,h:b.h,height:b.height,z:b.z},unit)
+else unit(b.x,b.y,b.z,b.x+b.w,b.y+b.h,b.z+b.height,boxRGB(b))
+}
+if(k===28){
+if(f.spec.metal){
+let {post:s,depth,metal:m}=f.spec
+let beam=(l,b,c,u,v,r,color=0xa2b5bd)=>block(l/w,b/h,c/t,u/w,v/h,r/t,color)
+for(let l of [0,w-s])for(let y of [0,depth-s])beam(l,y,0,l+s,y+s,t)
+for(let top of m.tops){
+let z=top-m.sheet-s
+for(let y of [0,depth-s])beam(s,y,z,w-s,y+s,z+s)
+for(let l of [0,w-s])beam(l,s,z,l+s,depth-s,z+s)
+beam(s,0,z+s,w-s,depth,top,wood)
+}
+return
+}
+let {board:b,rows,cols,depth}=f.spec
+for(let i=0;i<=cols;i++){
+let [left,width]=shelfUpright(f.spec,i)
+let bottom=f.spec.openBottom&&i>0&&i<cols?shelfFloor(f.spec,2):0
+if(bottom<t)block(left/w,0,bottom/t,(left+width)/w,depth/h,1,dark)
+}
+for(let j=f.spec.openBottom?1:0;j<=rows;j++){
+let z=shelfFloor(f.spec,j+1)-b
+block(0,0,z/t,1,depth/h,(z+b)/t,wood)
+}
+return
+}
+if(k===27){
+let p={...pcDefaults,...f.spec}
+let {seats,width,monitor,screens,desk,rise,caseW,caseD,caseH}=p
+let unit=(l,b,c,u,v,r,color)=>block(l/w,b/h,c/t,u/w,v/h,r/t,color)
+let rgb=s=>parseInt(s.slice(1),16)
+for(let i=0;i<seats;i++){
+let x=i*width,{lights}=station(p,x),devices=equipment(p,i)
+let pc=devices[screens],key=devices[screens+1],tower=x+pc.x
+tag=null
+unit(x,0,rise-4,x+width,desk,rise,0x29394a)
+for(let l of [x+4,x+width-9])for(let b of [3,desk-8])unit(l,b,0,l+5,b+5,rise-4,metal)
+for(let j=0;j<screens;j++){
+let l=x+devices[j].x,back=devices[j].y,center=l+monitor/2
+tag='机位 '+(i+1)+' 屏幕 '+(j+1)
+let bottom=rise+(p.mountType==='arm'?p.lift:12),top=bottom+Math.ceil(monitor*9/16)
+if(p.mountType==='arm'){
+let pivot=x+armGeometry(p,devices[j]).pivot,axis=(bottom+top)/2
+unit(pivot-3,0,rise-5,pivot+3,5,rise+2,metal)
+unit(pivot-1.5,1,rise,pivot+1.5,4,axis+2,metal)
+// 用短段拟合斜臂，碰撞检测与 3D 使用相同的几何体，避免把整块外接矩形当成障碍。
+let steps=Math.min(100,Math.ceil(Math.hypot(center-pivot,back-3)))
+for(let n=0;n<=steps;n++){
+let xx=pivot+(center-pivot)*n/steps,yy=3+(back-3)*n/steps
+unit(xx-1.5,yy-1.5,axis-1.5,xx+1.5,yy+1.5,axis+1.5,metal)
+}
+}else unit(center-2,back,rise,center+2,back+4,bottom,metal)
+// 将屏幕切成约 1 cm 宽的竖条来绘制斜面，预览和碰撞共用几何数据。
+let angle=screenYaw(p,devices[j].key),c=Math.cos(angle*Math.PI/180),sn=Math.sin(angle*Math.PI/180)
+function panelStrip(left,right,front,depth,z0,z1,color){
+let corners=[[left,front],[right,front],[right,depth],[left,depth]].map(([u,v])=>[center+u*c-v*sn,back+u*sn+v*c])
+unit(Math.min(...corners.map(q=>q[0])),Math.min(...corners.map(q=>q[1])),z0,Math.max(...corners.map(q=>q[0])),Math.max(...corners.map(q=>q[1])),z1,color)
+}
+let pieces=Math.ceil(monitor)
+for(let n=0;n<pieces;n++){
+let left=-monitor/2+n*monitor/pieces,right=left+monitor/pieces
+panelStrip(left,right,0,5,bottom,top,0x192739)
+if(n>0&&n<pieces-1)panelStrip(left,right,5,6,bottom+1,top-1,j%2?0x537fc3:0x37aaa6)
+}
+}
+tag="机位 "+(i+1)+" 机箱"
+let front=pc.y+caseD
+unit(tower,pc.y,rise,tower+caseW,front-1,rise+caseH,rgb(p.shell))
+unit(tower+1,front-1,rise+1,tower+caseW-1,front-.5,rise+caseH-1,0x26303d)
+for(let j=0;j<3;j++){
+let z=rise+caseH*(j+.5)/3,R=Math.min(caseH/7,caseW*.35),cx=tower+caseW/2
+let color=lights.length?rgb(lights[j]):0x48505d
+for(let n=0;n<16;n++){
+let angle=n*Math.PI/8,xx=cx+R*Math.cos(angle),zz=z+R*Math.sin(angle)
+unit(xx-R*.2,front-.5,zz-R*.2,xx+R*.2,front,zz+R*.2,color)
+}
+if(lights.length)unit(x+j*width/3,desk-.5,rise-3,x+(j+1)*width/3,desk,rise-1,color)
+}
+tag='机位 '+(i+1)+' 键盘'
+unit(x+key.x,key.y,rise,x+key.x+40,key.y+13,rise+2,0x93a7bc)
+tag=null
+model({...item(24,x+devices[screens+2].x,devices[screens+2].y),a:180},unit)
+}
+return
+}
+function legs(top,end=1,depth=1){
+for(let l of [.04,end-.09])for(let b of [.04,depth-.09])block(l,b,0,l+.05,b+.05,top,dark)
+}
+if([0,4,9].includes(k)){
+let base=k===0?0x759888:k===4?0xc58153:wood,cushion=k===0?0x9cbead:0xebad79
+legs(.38);block(0,0,.21,1,1,.46,base);block(0,0,.46,1,.23,1,base)
+if(k!==9){
+let n=k===0?3:1
+for(let i=0;i<n;i++){
+let l=.09+i*.82/n,r=l+.82/n-.008
+block(l,.24,.46,r,.99,.59,cushion);block(l,.17,.59,r,.32,.96,cushion)
+}
+for(let l of [0,.91])block(l,.03,.4,l+.09,.98,.76,base)
+block(.1,.33,.59,.27,.5,.9,white)
+}
+}else if([1,5,8,10].includes(k)){
+let ty=k===10?f.depth/h:1
+block(0,0,.92,1,ty,1,wood)
+if(k===10){
+let tx=f.depth/w
+block(0,ty,.92,tx,1,1,wood)
+let foot=Math.min(.04,tx/2,ty/2);for(let [l,b] of [[0,0],[1-foot,0],[1-foot,ty-foot],[0,1-foot],[tx-foot,1-foot]])block(l,b,0,l+foot,b+foot,.92,dark)
+}else legs(.92)
+}else if(k===2){
+block(0,0,0,1,1,.35,dark);block(0,0,.35,1,.05,1,wood)
+block(0,.05,.35,1,1,.53,white);block(0,.33,.53,1,1,.6,0xb7cdcc)
+for(let l of [.06,.54])block(l,.09,.53,l+.4,.27,.66,white)
+}else if(k===7){
+block(.19,.19,0,.81,.81,.32,white);block(.46,.46,.32,.54,.54,.84,dark)
+for(let i=0;i<7;i++){
+let l=.32+.3*Math.sin(i*2.4),b=.32+.3*Math.cos(i*2.4)
+block(l,b,.37+i*.077,l+.35,b+.35,.538+i*.077,i%2?0x699160:0x407656)
+}
+}else if(k===11){
+block(0,0,0,1,.55,1,0xd19671)
+for(let i=0;i<14;i++)block(i/14,.55,0,(i+.84)/14,1,1,0xffd9b8)
+}else if([13,14,15,16].includes(k)){
+block(0,0,0,1,1,1,[0xffe8a4,0xe97b38,0x497fb6,metal][k-13])
+if(k===14||k===15)block(.25,.96,.22,.75,1,.78,white)
+}else if(k===23){
+// 按参考图换算：外廓 792×490×1325 mm，层板 720×220 mm，顶面离地 520 mm。调整外廓时等比缩放各轴。
+let c=0x393437,top=520/1325
+for(let l of [.027,.973]){
+block(l-.018,.235,top,l+.018,.30,1,c)
+for(let end of [.065,.935]){
+block(l-.026,end-.06,0,l+.026,end+.06,.045,c)
+for(let i=0;i<36;i++){
+let b=end+(.27-end)*i/36
+block(l-.017,b-.036,.04+(top-.04)*i/36,l+.017,b+.036,.04+(top-.04)*(i+1)/36,c)
+}
+}
+}
+block(36/792,135/490,top-.018,756/792,355/490,top,0xb37a51)
+for(let z of [.69,.953]){
+block(.01,.29,z,.99,.36,z+.031,c)
+for(let i=0;i<13;i++)block(.1+i*.062,.36,z+.012,.126+i*.062,.363,z+.02,0xa49886)
+}
+}else if(k===24){
+let c=0x303339,pad=0x495566
+block(.455,.455,.06,.545,.545,.38,metal)
+for(let i=0;i<5;i++){
+let a=i*2*Math.PI/5
+for(let j=0;j<14;j++){
+let l=.5+Math.sin(a)*j*.034,b=.5+Math.cos(a)*j*.034
+block(l-.04,b-.04,j===13?0:.07,l+.04,b+.04,.105,c)
+}
+}
+block(.16,.18,.33,.84,.81,.42,pad);block(.16,.08,.39,.84,.25,.91,c)
+block(.26,.06,.85,.74,.24,1,c);block(.31,.24,.86,.69,.29,.95,0xe38254)
+block(.26,.25,.43,.74,.29,.82,pad)
+for(let l of [.10,.79]){
+block(l,.44,.36,l+.11,.52,.57,c);block(l,.3,.55,l+.11,.69,.6,c)
+}
+}else if(k===17){
+block(.2,0,0,.8,1,.05,metal);block(.46,.44,.05,.54,.56,.94,metal)
+if(f.bare)return;block(0,.55,.59,1,.68,1,0x253844);block(.02,.68,.605,.98,.69,.985,0x577685)
+}else if(k===18||k===26){
+// 100 cm 小书架保留三格，200 cm 书架分六格，层板随外廓缩放。
+let count=k===18?3:6,thick=.12/count
+for(let l of [0,.94])block(l,0,0,l+.06,1,1,wood)
+for(let i=0;i<=count;i++){
+let z=i*(1-thick)/count
+block(.06,0,z,.94,1,z+thick,wood)
+}
+block(.06,0,thick,.94,.05,1-thick,dark)
+}else if(k===25){
+legs(.12)
+block(0,0,.12,1,.94,.96,dark)
+block(0,0,.96,1,1,1,wood)
+for(let i=0;i<4;i++){
+let x=i/4
+block(x+.005,.94,.13,x+.245,.99,.95,0xe4c398)
+block(x+.095,.99,.80,x+.155,1,.825,metal)
+}
+}else{
+block(0,0,0,1,.94,1,dark)
+let rows=k===19?drawerCount(f):1,cols=k===19?1:k===6?4:2
+for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+let l=j/cols,b=i/rows
+block(l+.005,.94,b+.008,l+1/cols-.005,.99,b+1/rows-.008,wood)
+block(l+.34/cols,.99,b+.64/rows,l+.66/cols,1,b+.69/rows,metal)
+}
+}
+}
+let view='plan',yaw=.63,pitch=.55,zoom=1,sideIndex=0,orbit,picks,frame
+const canvas=$('scene'),ctx=canvas.getContext('2d')
+// 在室内网格上搜索能容纳最大圆形截面的路线。通常约 2 cm 一格，大户型限制网格数量。
+function walkRoute(W,H,walls,boxes,ends){
+let step=Math.max(2,Math.max(W,H)/240,Math.sqrt(W*H/45000))
+let nx=Math.ceil(W/step)|1,ny=Math.ceil(H/step)|1,dx=W/nx,dy=H/ny,N=nx*ny
+let clearance=new Float32Array(N),prev=new Int32Array(N),queue=new Int32Array(N)
+let edges=walls.map(s=>({x:s.x,y:s.y,w:s.vertical?0:s.len,h:s.vertical?s.len:0}))
+let obstacles=edges.concat(boxes)
+function radius(x,y){
+let min=Infinity
+for(let b of obstacles){
+let u=Math.max(0,b.x-x,x-b.x-b.w),v=Math.max(0,b.y-y,y-b.y-b.h)
+min=Math.min(min,u*u+v*v)
+if(!min)return 0
+}
+return Math.sqrt(min)
+}
+function inside(x,y){
+let odd=false
+for(let s of walls)if(s.vertical&&x<s.x&&y>=s.y&&y<s.y+s.len)odd=!odd
+return odd
+}
+const pos=i=>[(i%nx+.5)*dx,(Math.floor(i/nx)+.5)*dy]
+let seed=0
+for(let i=0;i<N;i++){
+let [x,y]=pos(i)
+if(inside(x,y))clearance[i]=radius(x,y)
+if(clearance[i]>clearance[seed])seed=i
+}
+const fail=error=>({error,path:[]})
+if(!clearance[seed])return fail('没有可测量的空地')
+// 只在接近边界的网格检查线段与障碍相交，避免跨过薄隔板和凹墙。
+function crosses(a,b){
+if(clearance[a]+clearance[b]>Math.hypot(dx,dy)+.001)return false
+let [x,y]=pos(a),[u,v]=pos(b)
+return obstacles.some(r=>{
+let lo=0,hi=1
+for(let [start,delta,left,right] of [[x,u-x,r.x,r.x+r.w],[y,v-y,r.y,r.y+r.h]]){
+if(!delta){if(start<left||start>right)return false;continue}
+let p=(left-start)/delta,q=(right-start)/delta
+lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q))
+}
+return lo<=hi
+})
+}
+function search(start,end,r){
+prev.fill(-1);queue[0]=start;prev[start]=start
+let tail=1,last=start
+for(let head=0;head<tail;head++){
+let a=queue[head]
+if(a===end)return true
+last=a
+for(let offset of [-nx,nx,-1,1,-nx-1,-nx+1,nx-1,nx+1]){
+let b=a+offset
+if(b<0||b>=N||prev[b]!==-1||!clearance[b]||clearance[b]<r||Math.abs(a%nx-b%nx)>1)continue
+if(crosses(a,b))continue
+prev[b]=a;queue[tail++]=b
+}
+}
+return end===null?last:false
+}
+let a,b
+if(ends.length){
+for(let [x,y] of ends)if(!inside(x,y)||!radius(x,y))return fail('端点在墙外或物件内，请重新选点')
+;[a,b]=ends.map(([x,y])=>Math.floor(y/dy)*nx+Math.floor(x/dx))
+}else{
+let r=Math.min(30,clearance[seed]*.85)
+a=search(seed,null,r);b=search(a,null,r)
+}
+if(a===b||!clearance[a]||!clearance[b])return fail('请在两处不同的空地选点')
+if(!search(a,b,0))return fail('两点之间被阻断')
+let low=0,high=Math.min(clearance[a],clearance[b])
+while(high-low>.1){
+let mid=(low+high)/2
+if(search(a,b,mid))low=mid
+else high=mid
+}
+search(a,b,low)
+let path=[]
+for(let i=b;;i=prev[i]){
+let [x,y]=pos(i)
+path.push([x,y,2*clearance[i]])
+if(i===a)break
+}
+return {path:path.reverse(),error:''}
+}
+
+// 通行宽度取以路径点为中心、能容纳的最大圆直径。体宽 50 cm 时，70 cm 代表两侧各余 10 cm。
+let walkOn=false,walkEnds=[],walkBody=50,walkPicking=null,walkCache='',walkResult={path:[]}
+function walkColor(width){
+let t=Math.max(0,Math.min(1,(width-walkBody)/40))
+let a=t<.5?[199,49,62]:[230,151,21],b=t<.5?[230,151,21]:[8,146,105]
+return '#'+a.map((n,i)=>Math.round(n+(b[i]-n)*(t<.5?t*2:t*2-1)).toString(16).padStart(2,'0')).join('')
+}
+function walkObstacles(){
+return F.flatMap(f=>{
+if(f.k===12||f.z>=180)return []
+if(f.k===21){
+if(f.swing.endsWith('O'))return []
+let {x,y,dx,dy,vertical}=leaf(f),w=vertical?f.w:f.h,h=vertical?f.h:f.w
+return [{x:dx<0?x-w:x,y:dy<0?y-h:y,w,h}]
+}
+return parts(f).filter(b=>(b.z??f.z)<180).map(({x,y,w,h})=>({x,y,w,h}))
+})
+}
+function updateWalk(){
+$('walk').hidden=view==='elev'
+$('walk').classList.toggle('active',walkOn)
+$('walk').setAttribute('aria-pressed',walkOn)
+$('walkBar').hidden=!walkOn||view==='elev'
+if($('walkBar').hidden)return
+$('bodyWidth').value=walkBody
+$('walkPick').textContent=walkPicking?'取消选点':'选择起终点'
+$('walkLegend').textContent='＜'+walkBody+' 不足　'+walkBody+'～'+(walkBody+20)+' 较挤　≥'+(walkBody+40)+' 宽松'
+let walls=sides(),boxes=walkObstacles(),key=JSON.stringify([W,H,walls,boxes,walkEnds])
+if(key!==walkCache){
+walkResult=walkRoute(W,H,walls,boxes,walkEnds)
+walkCache=key
+let path=walkResult.path
+if(path.length){
+let narrow=path.reduce((a,b)=>a[2]<=b[2]?a:b)
+walkResult.labels=[narrow]
+for(let fraction of [.25,.5,.75]){
+let pt=path[Math.floor(path.length*fraction)]
+if(walkResult.labels.every(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])>Math.max(W,H)*.17))walkResult.labels.push(pt)
+}
+}
+}
+let msg=$('walkMsg'),min=walkResult.path.length?walkResult.labels[0][2]:0
+msg.textContent=walkPicking?(walkPicking.length?'请点终点':'请点室内起点'):(walkEnds.length?'自选路线':'示例路线')+' · '+(walkResult.error||('最窄约 '+cm(min)+' cm · '+(min<walkBody?'通道窄于体宽':min<walkBody+20?'较挤':min<walkBody+40?'可通过':'宽松')))
+msg.style.color=walkPicking?'#126854':min<walkBody?'#ae2836':'#245445'
+}
+function walkPlan(d){
+let html='<g pointer-events="none" id="walkPath">',path=walkPicking||walkResult.path
+for(let i=1;i<path.length;i++){
+let [x,y,w]=path[i-1],[u,v]=path[i]
+html+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+walkColor(w)+'" stroke-linecap="round" stroke-width="'+7*d+'"/>'
+}
+function badge(x,y,t,c,width){
+return '<g transform="translate('+x+' '+y+') scale('+d+')">'+rect(-width/2,-8,width,16,7,c,'white')+'<text text-anchor="middle" dominant-baseline="central" font-family="system-ui" font-size="10" font-weight="600" fill="white">'+t+'</text></g>'
+}
+if(path.length){
+if(!walkPicking)for(let [x,y,w] of walkResult.labels)html+=badge(x,y-13*d,cm(w)+' cm',walkColor(w),48)
+html+=badge(path[0][0],path[0][1],'起','#203b36',17)
+if(path.length>1)html+=badge(path.at(-1)[0],path.at(-1)[1],'终','#203b36',17)
+}
+return html+'</g>'
+}
+$('walk').onclick=()=>{walkOn=!walkOn;walkPicking=null;board.style.cursor='';draw()}
+$('walkAuto').onclick=()=>{walkEnds=[];walkPicking=null;board.style.cursor='';draw()}
+$('walkPick').onclick=()=>{
+if(view!=='plan')changeView('plan')
+if(measuring)setMeasuring(false)
+erasing=false;walkPicking=walkPicking?null:[]
+board.style.cursor=walkPicking?'crosshair':'';draw()
+}
+$('bodyWidth').onchange=e=>{
+let n=e.target.valueAsNumber
+if(Number.isInteger(n)&&n>=30&&n<=120)walkBody=n
+draw()
+}
+
+function scene(bad){
+let elevation=view==='elev',walls=sides()
+$('help').querySelector('small').firstChild.textContent=elevation?'面向所选墙段，标签表示顶部离地高度。':'拖动旋转，滚轮缩放，近侧墙和墙上设施自动隐藏。'
+sideIndex=clamp(sideIndex,walls.length-1)
+let wall=walls[sideIndex]
+let options=walls.map((s,i)=>'<option value="'+i+'">第 '+(i+1)+' 段 · '+['上','右','下','左'][s.a/90]+'墙 '+s.len+' cm</option>').join('')
+if($('side').innerHTML!==options)$('side').innerHTML=options
+$('side').value=sideIndex
+let cw=canvas.clientWidth,ch=canvas.clientHeight
+if(!cw||!ch)return
+let ratio=orbit?1:Math.min(2,Math.max(1.5,devicePixelRatio))
+let width=Math.round(cw*ratio),height=Math.round(ch*ratio)
+if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+let image=ctx.createImageData(width,height),pixels=new Uint32Array(image.data.buffer)
+let depths=new Float32Array(width*height).fill(-Infinity)
+picks=new Int32Array(width*height).fill(-1)
+let angle=elevation?wall.a*Math.PI/180:yaw
+let co=Math.cos(angle),si=Math.sin(angle),sp=elevation?0:Math.sin(pitch),cp=elevation?1:Math.cos(pitch)
+let dx=Math.abs(W*co)+Math.abs(H*si),dy=Math.abs(H*co)+Math.abs(W*si)
+let scale=elevation?Math.min((width-96*ratio)/wall.len,(height-76*ratio)/ceiling):Math.min(width/(dx+22),height/(dy*sp+ceiling*cp+22))*.92*zoom
+let X=elevation?wall.x+(wall.vertical?0:wall.len/2):W/2,Y=elevation?wall.y+(wall.vertical?wall.len/2:0):H/2
+function project(x,y,z){
+let u=(x-X)*co+(y-Y)*si,v=(y-Y)*co-(x-X)*si
+return [width/2+scale*u,height/2+scale*(sp*v-cp*(z-ceiling/2)),cp*v+sp*z]
+}
+// 按扫描线填充平行四边形。每个像素只留离相机最近的面和物件编号，点击可选中前方家具。
+function face(points,color,light,id){
+let p=points.map(v=>project(...v)),lo=Math.max(0,Math.ceil(Math.min(...p.map(q=>q[1])))),hi=Math.min(height,Math.ceil(Math.max(...p.map(q=>q[1]))))
+let red=color>>16,green=color>>8&255,blue=color&255
+if(id>=0&&bad.has(id)){red=244;green*=.53;blue*=.52}
+function rgb(k){return (255<<24)|(Math.floor(blue*k)<<16)|(Math.floor(green*k)<<8)|Math.floor(red*k)}
+let fill=rgb(light),edge=id>=0&&id===idx?0xff785d08:rgb(light*.85)
+for(let y=lo;y<hi;y++){
+let l=Infinity,r=-Infinity,a,b
+for(let i=0;i<4;i++){
+let [x0,y0,z0]=p[i],[x1,y1,z1]=p[(i+1)%4]
+if((y0>y)===(y1>y))continue
+let t=(y-y0)/(y1-y0),x=x0+t*(x1-x0),z=z0+t*(z1-z0)
+if(x<l){l=x;a=z}
+if(x>r){r=x;b=z}
+}
+let delta=(b-a)/(r-l)
+for(let x=Math.max(0,Math.ceil(l));x<Math.min(width,r);x++){
+let at=y*width+x,d=a+(x-l)*delta
+if(d<depths[at]-.0001||id>=0&&elevation&&d>limits[x]+.0001)continue
+depths[at]=d;picks[at]=id
+pixels[at]=id>=0&&(x-l<ratio*.7||r-x<ratio*.7||y===lo||y===hi-1)?edge:fill
+}
+}
+}
+function solid(x,y,z,u,v,t,color,id){
+if(sp>0)face([[x,y,t],[u,y,t],[u,v,t],[x,v,t]],color,1,id)
+let a=si>0?x:u,b=co>0?v:y
+if(Math.abs(si)>.0001)face([[a,y,z],[a,v,z],[a,v,t],[a,y,t]],color,.79,id)
+if(Math.abs(co)>.0001)face([[x,b,z],[u,b,z],[u,b,t],[x,b,t]],color,.93,id)
+}
+let limits=[];let outline=room||[[0,0],[W,0],[W,H],[0,H],[0,0]]
+// 用墙角的 y 坐标分水平条带，交点成对填充，保留 L、U 形房间的凹口。
+let levels=[...new Set(outline.map(p=>p[1]))].sort((a,b)=>a-b)
+if(!elevation)for(let i=1;i<levels.length;i++){
+let y=levels[i-1],v=levels[i]
+let xs=walls.filter(s=>s.vertical&&s.y<=y&&s.y+s.len>=v).map(s=>s.x).sort((a,b)=>a-b)
+for(let j=0;j<xs.length;j+=2){
+solid(xs[j],y,-5,xs[j+1],v,0,0xe7c9a4,-1)
+if(tile){
+for(let b=Math.floor(y/tile)*tile;b<v;b+=tile)for(let a=Math.floor(xs[j]/tile)*tile;a<xs[j+1];a+=tile){
+let l=Math.max(a,xs[j]),r=Math.min(a+tile,xs[j+1]),top=Math.max(b,y),bottom=Math.min(b+tile,v)
+face([[l,top,.01],[r,top,.01],[r,bottom,.01],[l,bottom,.01]],0xeee8dd,1,-1)
+let gap=Math.min(.7,tile*.025)
+if(a>=xs[j])face([[a,top,.02],[a+gap,top,.02],[a+gap,bottom,.02],[a,bottom,.02]],0xb3b0a7,1,-1)
+if(b>=y)face([[l,b,.02],[r,b,.02],[r,b+gap,.02],[l,b+gap,.02]],0xb3b0a7,1,-1)
+}
+}else for(let b=y;b<v;b+=20)face([[xs[j],b,.01],[xs[j+1],b,.01],[xs[j+1],Math.min(v,b+19.5),.01],[xs[j],Math.min(v,b+19.5),.01]],0xf4dfc3,1,-1)
+}
+}
+let windowWidths=[]
+walls.forEach((s,i)=>{
+let facing=[co,si,-co,-si][s.a/90]
+if(elevation?i!==sideIndex:facing<=.001)return
+function panel(l,r,b,t,color,id=-1){
+if(l>=r||b>=t)return
+let pt=(n,z)=>[s.x+(s.vertical?0:n),s.y+(s.vertical?n:0),z]
+face([pt(l,b),pt(r,b),pt(r,t),pt(l,t)],color,s.vertical?.94:1,id)
+}
+let holes=F.filter(f=>opening(f)&&f.wall===i).sort((a,b)=>a.offset-b.offset)
+let start=0
+for(let f of holes){
+let end=Math.min(s.len,f.offset+f.w)
+panel(start,f.offset,0,ceiling,0xedeae2);panel(start,f.offset,0,Math.min(7,ceiling),0xd0c6b8)
+let l=f.offset,top=Math.min(ceiling,f.z+f.height),base=Math.min(ceiling,f.z),id=F.indexOf(f)
+panel(l,end,top,ceiling,0xedeae2)
+panel(l,end,0,base,0xedeae2)
+if(f.k===22){
+// 宽度沿墙量，厚度沿墙面法线向室内延伸。例如右墙 x=480、厚 10，窗框内沿在 x=470。
+let trim=Math.min(3,(end-l)/5,(top-base)/5)
+if(trim>0){
+panel(l,end,base,top,0xbde2ef,id)
+function framePoint(n){
+return [s.x+(s.vertical?(s.a===90?-f.h:f.h):n),s.y+(s.vertical?n:(s.a===180?-f.h:f.h))]
+}
+function frameStrip(from,to,low,high){
+let [x,y]=framePoint(from),u=s.x+(s.vertical?0:to),v=s.y+(s.vertical?to:0)
+solid(Math.min(x,u),Math.min(y,v),low,Math.max(x,u),Math.max(y,v),high,0x537789,id)
+}
+for(let n of [l,(l+end-trim)/2,end-trim])frameStrip(n,n+trim,base,top)
+frameStrip(l,end,base,base+trim);frameStrip(l,end,top-trim,top)
+if(!elevation)windowWidths.push([project(...framePoint(l),top),project(...framePoint(end),top),cm(end-l),id])
+}
+}else{
+if(f.k===21){
+if(elevation){
+panel(l,end,0,top,0xc79970,id)
+let handle=hingeAtStart(f)?end-f.w*.15:l+f.w*.15
+panel(handle-f.w*.04,handle+f.w*.04,top*.47,top*.5,0x4b3a2a,id)
+}else{
+let {x,y,dx,dy,vertical}=leaf(f),u=x+dx*(vertical?f.w:f.h),v=y+dy*(vertical?f.h:f.w)
+solid(Math.min(x,u),Math.min(y,v),0,Math.max(x,u),Math.max(y,v),top,0xbf8a5a,id)
+}
+}
+panel(l,l+2,0,top,0x997652,id);panel(end-2,end,0,top,0x997652,id)
+}
+start=Math.max(start,end)
+}
+panel(start,s.len,0,ceiling,0xedeae2);panel(start,s.len,0,Math.min(7,ceiling),0xd0c6b8)
+panel(0,s.len,ceiling-2,ceiling,0xb6b6a9)
+})
+// 沿所选墙段向室内投射，取第一道对墙作为可见深度。凹口背后的家具不会穿过墙体投影到当前立面。
+function along(x,y){return wall.vertical?y-wall.y:x-wall.x}
+function distance(x,y){return [y-wall.y,wall.x-x,wall.y-y,x-wall.x][wall.a/90]}
+
+if(elevation){
+let opposite=walls.filter(s=>s.a===(wall.a+180)%360&&distance(s.x,s.y)>0)
+for(let x=0;x<width;x++){
+let n=wall.len/2+(x-width/2)/scale*(wall.a>=180?-1:1)
+limits[x]=n<0||n>wall.len?-1:Math.min(...opposite.filter(s=>n>=along(s.x,s.y)&&n<=along(s.x,s.y)+s.len).map(s=>distance(s.x,s.y)))
+}
+}
+if(!elevation)for(let f of F){
+if(mounted(f)||f.z>10||!fits(f))continue
+for(let {x,y,w,h} of parts(f)){
+face([[x,y,.02],[x+w,y,.02],[x+w,y+h,.02],[x,y+h,.02]],0xcfb797,1,-1)
+}
+}
+if(walkOn&&!elevation){
+// 与地板共用深度缓冲，靠近镜头的家具可以遮住其后方的过道。
+let path=walkResult.path
+for(let i=1;i<path.length;i++){
+let [x,y,w]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-y)
+if(!len)continue
+let dx=(u-x)/len,dy=(v-y)/len,r=4
+face([[x-r*dy-dx,y+r*dx-dy,.1],[u-r*dy+dx,v+r*dx+dy,.1],[u+r*dy+dx,v-r*dx+dy,.1],[x+r*dy-dx,y-r*dx-dy,.1]],parseInt(walkColor(w).slice(1),16),1,-1)
+}
+}
+let visible=[]
+F.forEach((f,j)=>{
+if(mounted(f)&&(elevation?f.wall!==sideIndex:[co,si,-co,-si][f.a/90]<=.001))return
+if(elevation&&!mounted(f)){
+let [w,h]=size(f),gap=[f.y-wall.y,wall.x-f.x-w,wall.y-f.y-h,f.x-wall.x][wall.a/90]
+let l=wall.vertical?f.y-wall.y:f.x-wall.x
+if(gap<0||gap>+$('range').value||l>=wall.len||l+(wall.vertical?h:w)<=0)return
+let start=project(f.x,f.y,0)[0],end=project(f.x+w,f.y+h,0)[0]
+if(!limits.slice(Math.max(0,Math.floor(Math.min(start,end))),Math.ceil(Math.max(start,end))).some(v=>v>gap))return
+}
+visible.push(j)
+if(!opening(f))model(f,(x,y,z,u,v,t,color)=>solid(x,y,z,u,v,t,color,j))
+})
+ctx.putImageData(image,0,0)
+ctx.save();ctx.scale(ratio,ratio)
+function label(x,y,text,color='#32483e'){
+ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+ctx.fillStyle='#ffffffeb';ctx.fillRect(x-ctx.measureText(text).width/2-5,y-9,ctx.measureText(text).width+10,18)
+ctx.fillStyle=color;ctx.fillText(text,x,y)
+}
+// 标线两端与窗框上沿共用投影，文字显示实际厘米数，不受透视角度或缩放影响。
+for(let [a,b,span,id] of windowWidths){
+let x=a[0]/ratio,y=a[1]/ratio,u=b[0]/ratio,v=b[1]/ratio
+let color=bad.has(id)?'#b83024':'#165673'
+let lift=Math.min(y,v)>30?-16:16
+ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.4
+ctx.moveTo(x,y);ctx.lineTo(x,y+lift);ctx.lineTo(u,v+lift);ctx.lineTo(u,v);ctx.stroke()
+label((x+u)/2,(y+v)/2+lift,'窗宽 '+span+' cm',color)
+}
+if(elevation){
+let l=(cw-wall.len*scale/ratio)/2,b=(ch+ceiling*scale/ratio)/2
+ctx.strokeStyle='#708178';ctx.strokeRect(l,ch-b,cw-2*l,2*b-ch)
+label(cw/2,ch-b-17,wall.len+' cm')
+let step=Math.max(50,Math.ceil(28*ratio/scale/50)*50)
+for(let z=0;z<=ceiling;z+=step)if((ceiling-z)*scale/ratio>20)label(l-22,b-z*scale/ratio,z)
+label(l-22,ch-b,ceiling)
+for(let j of visible){
+let f=F[j]
+if(!mounted(f)&&j!==idx)continue
+let [w,h]=size(f),p=project(f.x+w/2,f.y+h/2,f.z+f.height)
+let x=p[0]/ratio,y=p[1]/ratio
+if(mounted(f)&&bad.has(j)){
+ctx.strokeStyle='#c03722';ctx.lineWidth=2;ctx.setLineDash([4,2])
+ctx.strokeRect(x-f.w*scale/ratio/2,y,f.w*scale/ratio,f.height*scale/ratio)
+}
+if(j===idx||bad.has(j)||opening(f))label(Math.max(63,Math.min(cw-63,x)),Math.max(12,y-12),nameOf(f)+(f.k===22?' 宽 '+f.w+' cm · 窗台 '+f.z:f.k===21?' '+swingNames[f.swing]+' '+f.height:' '+cm(f.z+f.height))+' cm',bad.has(j)?'#b83024':'#126854')
+}
+}
+if(walkOn&&!elevation&&walkResult.path.length){
+let path=walkResult.path
+for(let [x,y,w] of walkResult.labels){
+let [u,v]=project(x,y,1)
+label(u/ratio,v/ratio-14,cm(w)+' cm',walkColor(w))
+}
+for(let pt of [path[0],path.at(-1)]){
+let [x,y]=project(pt[0],pt[1],1)
+label(x/ratio,y/ratio,pt===path[0]?'起':'终')
+}
+}
+let active=visible.includes(idx)?cur():null
+$('readout').textContent=active?nameOf(active)+(active.k===22?' · 宽 '+active.w+' cm · 厚 '+active.h+' cm':'')+' · 底部 '+active.z+' / 顶部 '+(active.z+active.height)+' cm':elevation?'面向墙段 · 左侧为离地高度 (cm)':'拖动旋转 · 滚轮缩放 · 点击选中'
+ctx.restore()
+}
+function changeView(next,restoring=false){
+view=next;walkPicking=null;erasing=false;orbit=null;measuring=false;rulerStart=rulerHover=null;$('rulerHint').hidden=true;$('ruler').classList.remove('active');board.style.cursor=''
+if(!restoring&&view==='elev'&&cur()&&mounted(cur()))sideIndex=cur().wall
+board.hidden=view!=='plan';board.style.display=view==='plan'?'':'none'
+canvas.hidden=view==='plan'
+for(let key of ['plan','three','elev']){
+$(key).classList.toggle('active',key===view)
+$(key).setAttribute('aria-pressed',key===view)
+$(key+'Tools').hidden=key!==view
+}
+$('readout').hidden=view==='plan'
+$('save').textContent=view==='plan'?'↓ 导出平面图':'↓ 导出视图'
+render()
+}
+for(let key of ['plan','three','elev'])$(key).onclick=()=>changeView(key)
+$('side').onchange=()=>{sideIndex=+$('side').value;draw()}
+$('range').onchange=()=>draw()
+function redraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(view!=='plan')draw()})}
+new ResizeObserver(redraw).observe(canvas)
+function magnify(n){zoom=Math.max(.45,Math.min(3,zoom*n));autosave();redraw()}
+$('plus').onclick=()=>magnify(1.15);$('minus').onclick=()=>magnify(1/1.15)
+$('resetCam').onclick=()=>{yaw=.63;pitch=.55;zoom=1;draw()}
+canvas.onwheel=e=>{if(view==='three'){e.preventDefault();magnify(e.deltaY<0?1.1:1/1.1)}}
+function pickItem(e){
+let r=canvas.getBoundingClientRect()
+let i=Math.floor((e.clientY-r.top)*canvas.height/r.height)*canvas.width+Math.floor((e.clientX-r.left)*canvas.width/r.width)
+return picks?.[i]
+}
+canvas.onpointerdown=e=>{
+if(orbit||e.button!==0||e.ctrlKey)return
+orbit={yaw,pitch,x:e.clientX,y:e.clientY,j:pickItem(e),id:e.pointerId}
+canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{
+if(view!=='three'||e.pointerId!==orbit?.id)return
+let x=e.clientX-orbit.x,y=e.clientY-orbit.y
+if(Math.abs(x)+Math.abs(y)<4)return
+// 鼠标向右拖 50 px 时水平角增加 0.6 弧度；向下拖 20 px 时俯角增加 0.18 弧度。
+let direction=e.pointerType==='mouse'?1:-1
+orbit.moved=true
+yaw=orbit.yaw+direction*x*.012
+pitch=Math.max(.08,Math.min(1.52,orbit.pitch+y*.009))
+redraw()
+}
+canvas.onpointerup=e=>{
+if(orbit?.id!==e.pointerId)return
+if(!orbit.moved&&orbit.j>=0)idx=orbit.j
+orbit=null;render()
+}
+canvas.onpointercancel=()=>{orbit=null;redraw()}
+
+// 按平面图的上、左、下、右测量。以沙发下沿 y=110、茶几上沿 y=155 为例，S 方向净距为 45 cm。
+// 只比较高度相交且侧向投影有重叠的物件，避免把吸顶灯当作桌旁障碍。转角桌分别用两条桌边计算。
+const moves={KeyW:[0,-1,'上'],KeyA:[-1,0,'左'],KeyS:[0,1,'下'],KeyD:[1,0,'右']}
+// 只测相对边有共同投影的物件。例如横差 30、纵差 40 的斜对角物件不连线。
+function nearestAxis(a,b,c,d){
+if(b<c)return [b,c]
+if(d<a)return [a,d]
+let mid=(Math.max(a,c)+Math.min(b,d))/2
+return [mid,mid]
+}
+function pairGap(first,second){
+let best
+for(let p of first)for(let q of second){
+let [x,u]=nearestAxis(p.x,p.x+p.w,q.x,q.x+q.w)
+let [y,v]=nearestAxis(p.y,p.y+p.h,q.y,q.y+q.h)
+if(x!==u&&y!==v)continue
+if(x!==u&&Math.min(p.y+p.h,q.y+q.h)<=Math.max(p.y,q.y))continue
+if(y!==v&&Math.min(p.x+p.w,q.x+q.w)<=Math.max(p.x,q.x))continue
+let length=Math.abs(u-x)+Math.abs(v-y)
+if(!best||length<best.length)best={x,y,u,v,length}
+}
+return best
+}
+let showPairs=false,erasing=false,hiddenPairs=[]
+// 移除物件后同步调整下标。例如删掉第 0 件，原 1-3 变成 0-2，避免误隐藏其他家具的间距。
+function removeItem(index){
+F.splice(index,1)
+hiddenPairs=hiddenPairs.flatMap(key=>{
+let ids=key.split('-').map(Number)
+return ids.includes(index)?[]:[ids.map(n=>n>index?n-1:n).join('-')]
+})
+}
+$('eraseGap').onclick=()=>{
+walkPicking=null
+erasing=!erasing
+if(erasing&&measuring)setMeasuring(false)
+draw()
+}
+$('restoreGaps').onclick=()=>{remember();hiddenPairs=[];erasing=false;draw()}
+$('allGaps').onclick=()=>{
+showPairs=!showPairs;erasing=false
+$('pairScope').value='all'
+draw()
+}
+$('pairScope').onchange=()=>draw()
+// 只保留两条相对边之间无遮挡的直线。例：A、B、C 横排时，即使隐藏了 A-B 标注，B 仍会挡住 A-C。
+function blockedGap({x,y,u,v},obstacles){
+let left=Math.min(x,u),right=Math.max(x,u),top=Math.min(y,v),bottom=Math.max(y,v)
+return obstacles.some(p=>left<p.x+p.w&&right>p.x&&top<p.y+p.h&&bottom>p.y)
+}
+function pairOverlay(d){
+let hidden=new Set(hiddenPairs),rects=F.map(parts),pairs=[],scope=$('pairScope').value||'all'
+// 组合家具按各部分检查，保留转角桌的缺口；凹形房间不能隔着墙标距离。
+let obstacles=rects.flat()
+if(room)for(let wall of sides())obstacles.push({x:wall.x,y:wall.y,w:wall.vertical?0:wall.len,h:wall.vertical?wall.len:0})
+for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){
+let line=pairGap(rects[i],rects[j])
+if(!line||hidden.has(i+'-'+j))continue
+let n=cm(line.length)
+if(!n||blockedGap(line,obstacles))continue
+let color=n<30?'#b45309':n<60?'#087761':'#2359b2'
+pairs.push({...line,n,color,i,j,key:i+'-'+j})
+}
+pairs.sort((a,b)=>a.n-b.n)
+if(!drag){
+let options=[new Option('全部相邻间距（'+pairs.length+'）','all'),new Option('只看选中物件','selected')]
+for(let a of pairs)options.push(new Option((a.i+1)+' '+nameOf(F[a.i])+' ↔ '+(a.j+1)+' '+nameOf(F[a.j])+' · '+a.n+' cm',a.key))
+$('pairScope').replaceChildren(...options)
+if(!['all','selected'].includes(scope)&&!pairs.some(a=>a.key===scope))scope='all'
+$('pairScope').value=scope
+}
+let lines='',labels='',taken=new Set()
+for(let {x,y,u,v,n,color,i,j,key} of pairs){
+if(scope==='selected'?i!==idx&&j!==idx:scope!=='all'&&scope!==key)continue
+let name=escapeName(nameOf(F[i])+' ↔ '+nameOf(F[j])+' · '+n+' cm')
+lines+='<g data-pair="'+key+'"><title>'+name+'</title><path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="transparent" stroke-width="14" vector-effect="non-scaling-stroke"/><path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="white" stroke-width="'+3*d+'" opacity=".75"/><path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+color+'" stroke-width="'+1.5*d+'"/>'
+for(let [a,b] of [[x,y],[u,v]])lines+='<circle cx="'+a+'" cy="'+b+'" r="'+2.4*d+'" fill="'+color+'" stroke="white" stroke-width="'+d+'"/>'
+lines+='</g>'
+// 优先给短距离留标签位置；密集区保留线段，任意一对都可在下拉框中单独查看。
+for(let t of [.5,.33,.67,.2,.8]){
+let a=x+(u-x)*t,b=y+(v-y)*t
+let col=Math.round(a/(21*d)),row=Math.round(b/(8*d)),cells=[]
+for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)cells.push((col+dx)+','+(row+dy))
+if(cells.some(k=>taken.has(k)))continue
+taken.add(col+','+row)
+labels+='<g data-label="'+key+'" transform="translate('+a+' '+b+')"><rect x="'+(-20*d)+'" y="'+(-7*d)+'" width="'+40*d+'" height="'+14*d+'" rx="'+4*d+'" fill="'+color+'"/><text text-anchor="middle" dominant-baseline="central" font-family="system-ui" font-weight="600" font-size="'+9*d+'" fill="white">'+n+'</text></g>'
+break
+}
+}
+return '<g pointer-events="none" aria-label="物件间平面净距，单位厘米">'+lines+labels+'</g>'
+}
+
+function distances(f){
+let walls=sides().map((s,i)=>({x:s.x,y:s.y,w:s.vertical?0:s.len,h:s.vertical?s.len:0,label:'墙 '+(i+1),wall:true}))
+let objects=F.filter(g=>g!==f&&overlapHeight(f,g)).flatMap(g=>parts(g).map(p=>({...p,z:p.z??g.z,height:p.height??g.height,label:nameOf(g)})))
+return Object.entries(moves).map(([key,[dx,dy,dir]])=>{
+let nearest={key,dir,wallGap:Infinity,gap:Infinity}
+for(let p of parts(f))for(let q of [...walls,...objects]){
+if(!q.wall&&!overlapHeight(p.z===undefined?f:p,q))continue
+let low=dx?Math.max(p.y,q.y):Math.max(p.x,q.x)
+let high=dx?Math.min(p.y+p.h,q.y+q.h):Math.min(p.x+p.w,q.x+q.w)
+if(cm(high-low)<=0)continue
+let from=dx?p.x+(dx>0?p.w:0):p.y+(dy>0?p.h:0)
+let to=dx?q.x+(dx<0?q.w:0):q.y+(dy<0?q.h:0)
+let gap=cm((to-from)*(dx||dy))
+if(gap<0)continue
+if(q.wall)nearest.wallGap=Math.min(gap,nearest.wallGap)
+if(gap>=nearest.gap)continue
+let mid=(low+high)/2
+Object.assign(nearest,{gap,label:q.label,wall:q.wall,line:dx?[from,mid,to,mid]:[mid,from,mid,to]})
+}
+return nearest
+})
+}
+function nudge(key,step){
+let f=cur(),[dx,dy]=moves[key],next={...f}
+if(mounted(f)){
+let along=sides()[f.wall].vertical?dy:dx
+if(!along){$('note').textContent='贴墙物件只能沿墙微调，换墙请拖动锚点。';return}
+attach(next,f.wall,f.offset+along*step)
+}else{
+// 距凹墙仅 6 cm 时，即使按 Shift 走 30 cm 也只移到墙边，不跨过凹槽。
+let n=Math.min(step,distances(f).find(g=>g.key===key).wallGap)
+next.x+=dx*n;next.y+=dy*n;contain(next)
+}
+if(next.x===f.x&&next.y===f.y)return
+if(!fits(next)&&fits(f))return
+remember();F[idx]=next;render()
+}
+function draw(clean=false){
+updateWalk()
+board.classList.toggle('erasing',erasing&&!clean)
+$('eraseGap').setAttribute('aria-pressed',erasing)
+$('eraseGap').textContent=erasing?'点线删除 · 完成':'删除间距线'
+$('restoreGaps').hidden=!hiddenPairs.length
+$('allGaps').classList.toggle('active',showPairs)
+$('allGaps').setAttribute('aria-pressed',showPairs)
+$('pairBar').hidden=!showPairs||view!=='plan'
+$('undo').disabled=!stack.length
+let gaps=cur()?distances(cur()):[]
+$('fine').hidden=!cur()
+$('gaps').innerHTML=gaps.map(g=>'<div>'+g.key.slice(-1)+' '+g.dir+' · '+escapeName(g.label||'无')+'<strong>'+(g.line?g.gap+' cm':'—')+'</strong>'+(!g.wall&&Number.isFinite(g.wallGap)?'<small>距墙 '+g.wallGap+' cm</small>':'')+'</div>').join('')
+
+$('tile').value=tile
+let bad=new Set(),errors=[]
+F.forEach((f,j)=>{
+let [w,h]=size(f)
+if(f.z<0||f.z+f.height>ceiling){bad.add(j);errors.push(nameOf(f)+'超出层高 '+Math.max(-f.z,f.z+f.height-ceiling)+' cm')}
+if(mounted(f)&&f.w>sides()[f.wall].len){bad.add(j);errors.push(nameOf(f)+'宽度超过墙段长度')}
+else if(!fits(f)){bad.add(j);errors.push(nameOf(f)+'超出房间轮廓'+(w>W?'宽 '+(w-W)+' cm ':'')+(h>H?'深 '+(h-H)+' cm':''))}
+// 将墙段视为零厚度的线，检测内开门是否会撞到短走廊的对墙或内凹墙角。
+if(f.k===21&&sides().some(s=>swept(f,{x:s.x,y:s.y,w:s.vertical?0:s.len,h:s.vertical?s.len:0,a:0}))){
+bad.add(j);errors.push('平开门开启时会碰到墙体')
+}
+F.slice(0,j).forEach((g,i)=>{if(hit(f,g)){bad.add(i);bad.add(j);errors.push(f.k===12||g.k===12?nameOf(f.k===12?g:f)+'遮挡垭口':swept(f,g)||swept(g,f)?nameOf(f.k===21?g:f)+'挡住开门范围':nameOf(g)+'与'+nameOf(f)+'重叠')}})
+})
+$('status').className=bad.size?'bad':''
+$('status').innerHTML=bad.size?'⚠ '+errors.map(escapeName).join('<br>'):F.length?'✓　当前布局放得下':'请从家具库添加家具'
+$('details').style.marginTop='16px'
+$('anchorInfo').hidden=true
+if(view!=='plan'){scene(bad);autosave();return}
+let d=Math.max(W,H)/480
+let L=(x,y,u,v,c='#79857e',dash='')=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+d+'" stroke-dasharray="'+dash+'"/>'
+let T=(x,y,t,c='#444f4a')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font:600 '+10*d+'px system-ui;paint-order:stroke;stroke:#fafbf8;stroke-width:'+3*d+'px" fill="'+c+'">'+t+'</text>'
+let maxW=Math.max(W,...F.map(g=>g.x+size(g)[0])),maxH=Math.max(H,...F.map(g=>g.y+size(g)[1]))
+let minX=Math.min(0,...F.map(g=>g.x)),minY=Math.min(0,...F.map(g=>g.y))
+// 外开门的弧线可能在户型外，扩展画布留出门扇的位置。
+for(let f of F)if(f.k===21&&f.swing.endsWith('O')){
+let {x,y,dx,dy}=leaf(f)
+minX=Math.min(minX,x+dx*f.w);minY=Math.min(minY,y+dy*f.w)
+maxW=Math.max(maxW,x+dx*f.w);maxH=Math.max(maxH,y+dy*f.w)
+}
+// 从过短的墙段移出时，保持拖动期间的坐标系不变，避免鼠标落点随画布缩放偏移。
+if(!drag?.start)board.setAttribute('viewBox',[minX-52*d,minY-46*d,maxW-minX+88*d,maxH-minY+82*d].join(' '))
+let s='<defs><pattern id="floor" width="120" height="36" patternUnits="userSpaceOnUse"><rect width="120" height="36" fill="#f6ecdb"/><rect width="120" height="18" fill="#f3e6d2"/><path d="M0 0H120 M0 18H120 M32 0V18 M92 18V36" stroke="#dfcdb4" stroke-width=".55"/></pattern><pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#806f572e" stroke-width=".7"/></pattern></defs>'
+if(tile)s+='<defs><pattern id="floor" width="'+tile+'" height="'+tile+'" patternUnits="userSpaceOnUse"><rect width="'+tile+'" height="'+tile+'" fill="#eee8dd"/><path d="M0 '+tile+'V0H'+tile+'" fill="none" stroke="#b3b0a7" stroke-width=".7"/></pattern></defs>'
+if(room){
+let polygon='<polygon points="'+room.join(' ')+'" '
+s+=polygon+'fill="url(#floor)" stroke="#414b47" stroke-width="'+6*d+'" stroke-linejoin="round"/>'
+if($('grid').classList.contains('active'))s+=polygon+'fill="url(#mesh)"/>'
+}else{
+s+=rect(-6*d,-6*d,W+12*d,H+12*d,2*d,'#414b47')+rect(0,0,W,H,0,'url(#floor)')
+if($('grid').classList.contains('active'))s+=rect(0,0,W,H,0,'url(#mesh)')
+}
+let m=-24*d
+s+=L(0,m,W,m)+L(m,0,m,H)+T(W/2,m,W+' cm')+'<g transform="translate('+m+' '+H/2+') rotate(-90)">'+T(0,0,H+' cm')+'</g>'
+for(let x of [0,W])s+=L(x,m-4*d,x,m+4*d)
+for(let y of [0,H])s+=L(m-4*d,y,m+4*d,y)
+for(let j of [...F.keys()].sort((a,b)=>F[a].z-F[b].z||Number(F[a].k===30)-Number(F[b].k===30)||(a===idx)-(b===idx))){
+let g=F[j],[w,h]=size(g),color=bad.has(j)?'#ca422c':'#087c62'
+s+='<g data-j="'+j+'" style="cursor:grab" transform="translate('+g.x+' '+g.y+')">'+(g.k===10?'':rect(0,0,w,h,0,'transparent','none'))+'<g transform="translate('+w/2+' '+h/2+') rotate('+g.a+') translate('+(-g.w/2)+' '+(-g.h/2)+')" style="filter:drop-shadow(1px 3px 3px #4a352c35)">'+art(g.k,g.w,g.h,g,d)+'</g>'
+if(g.k===10&&(bad.has(j)||(!clean&&idx===j))){
+for(let p of parts(g))s+=rect(p.x-g.x,p.y-g.y,p.w,p.h,0,bad.has(j)?'#f634231f':'none',color)
+}else if(bad.has(j)||(!clean&&idx===j))s+='<rect x="-1" y="-1" width="'+(w+2)+'" height="'+(h+2)+'" rx="3" fill="'+(bad.has(j)?'#f634231f':'none')+'" stroke="'+color+'" stroke-width="'+1.8*d+'"/>'
+s+='</g>'
+}
+if(walkOn)s+=walkPlan(d)
+if(showPairs)s+=pairOverlay(d)
+else if(!clean&&!walkOn){
+s+='<g pointer-events="none">'
+for(let {line,gap} of gaps){
+if(!line||!gap)continue
+let [x,y,u,v]=line,c='#09644f'
+s+=L(x,y,u,v,c,'4 3')+T((x+u)/2,(y+v)/2,gap,c)
+}
+s+='</g>'
+}
+if(cur()&&mounted(cur())&&!clean){
+let f=cur(),walls=sides(),wall=walls[f.wall],n=f.offset+f.w/2
+let x=wall.x+(wall.vertical?0:n),y=wall.y+(wall.vertical?n:0)
+let unit=1/board.getScreenCTM().a,color=drag?.issue?'#c04026':'#08745e'
+if(drag?.moved){
+let s1=walls[drag.blocked??f.wall]
+s+='<line pointer-events="none" x1="'+s1.x+'" y1="'+s1.y+'" x2="'+(s1.x+(s1.vertical?0:s1.len))+'" y2="'+(s1.y+(s1.vertical?s1.len:0))+'" stroke="'+color+'" opacity=".75" stroke-width="'+4*unit+'"/>'
+}
+s+='<g id="anchor" data-j="'+idx+'" transform="translate('+x+' '+y+') scale('+unit+')" style="cursor:grab"><circle r="13" fill="transparent"/><circle r="7" fill="'+color+'" stroke="white" stroke-width="2"/><circle r="2" fill="white"/></g>'
+$('anchorInfo').hidden=false
+$('anchorInfo').style.color=color
+$('anchorInfo').textContent=drag?.issue||'第 '+(f.wall+1)+' 段 · 距'+(wall.vertical?'上':'左')+'端 '+f.offset+' cm · 拖动圆点吸附到其他墙面'
+}
+for(let [i,m] of marks.entries())s+=markSVG(m,i,d)
+if(measuring&&rulerStart&&rulerHover)s+=markSVG([rulerStart.x,rulerStart.y,rulerHover.x,rulerHover.y],-1,d,true)
+board.innerHTML=s;autosave()
+}
+// 新增类型只追加在原有编号之后，旧方案中的 26 仍然是书架。参数保存在物件上，复制、撤销和存档共用同一份数据。
+const studio=$('studio'),special=f=>f.k===27||f.k===28
+const fields={
+27:[['seats','机位数',1,1,2],['screens','每位屏数',2,1,3],['monitor','单屏宽',60,30,100],['width','每位桌宽',160,90,350],['desk','桌面进深',75,50,120],['rise','桌面高度',75,60,100],['space','椅区进深',90,70,180]],
+28:[['width','总宽（含两侧立柱）',120,20,500],['depth','进深',45,10,150],['total','总高',180,20,400],['rows','层数',5,1,12],['cols','每层格数',2,1,10],['board','板厚',2,1,8]]
+}
+// 老方案没有机箱和支架参数，沿用原来的右置 22×45×48 cm 机箱、12 cm 底座。
+const pcDefaults={mountType:'base',lift:20,reach:24,towerSide:'right',caseW:22,caseD:45,caseH:48,shell:'#435258',accent:'#58d7cc',lighting:'solid'}
+function station(p,x){
+let left=p.towerSide==='left',reserved=p.caseW+4
+let mid=x+(p.width-reserved)/2+(left?reserved:0)
+let lights=p.lighting==='off'?[]:p.lighting==='rgb'?['#29e8ff','#9274ff','#ff5ba9']:[p.accent,p.accent,p.accent]
+return {mid,tower:x+(left?2:p.width-p.caseW-2),lights,back:p.mountType==='arm'?p.reach:8}
+}
+function minDesk(p){return p.monitor*p.screens+2*(p.screens-1)+p.caseW+6}
+function pcError(p){
+if(p.width<minDesk(p))return '桌面不足，每位至少需要 '+minDesk(p)+' cm，含机箱及间隙。'
+if(p.caseD+2>p.desk)return '机箱太深，桌面进深至少需要 '+(p.caseD+2)+' cm。'
+if(p.mountType==='arm'&&p.reach+27>p.desk)return '屏幕过于靠前，请将屏背距后沿调至 '+(p.desk-27)+' cm 以内，留出键盘位置。'
+return ''
+}
+// 第 1 层可直接落地。总高 180、5 层、板厚 2，去掉底板后平均净高从 33.6 变为 34 cm。
+// 总宽 120、左右柱各 4、中隔板 2，两格净宽各为 (120−8−2)/2=55 cm。旧方案柱宽沿用板厚。
+const postWidth=p=>p.post??p.board
+const cellWidth=p=>(p.width-2*postWidth(p)-(p.cols-1)*p.board)/p.cols
+function shelfUpright(p,i){
+let post=postWidth(p)
+if(i===0)return [0,post]
+if(i===p.cols)return [p.width-post,post]
+return [post+i*cellWidth(p)+(i-1)*p.board,p.board]
+}
+const shelfBoards=p=>p.rows+(p.openBottom?0:1)
+const shelfNet=p=>(p.total-shelfBoards(p)*p.board)/p.rows
+function shelfFloor(p,row){return cm((row-(p.openBottom?1:0))*p.board+(p.levels?p.levels.slice(0,row-1).reduce((s,v)=>s+v,0):(row-1)*shelfNet(p)))}
+// 45 cm 深的架子里放 65 cm 深的箱子，向前偏移 5 cm 时整体占地深 70 cm，层板仍为 45 cm。
+const floorSlot=(p,row)=>p.openBottom&&row===1
+// 45 cm 架深允许伸出 13.5 cm。箱深 46 cm、向前偏移 2 cm 时，实际伸出 3 cm。
+const overhang=(p,b)=>cm(Math.max(0,b.y+b.h-p.depth))
+const overLimit=(p,row)=>floorSlot(p,row)?Infinity:cm(p.depth*.3)
+function extensionText(p,b){
+return '第 '+b.row+' 层 '+b.col+' 格 · '+(b.title||'占位块')+' 伸出 '+overhang(p,b)+' cm'
+}
+function rackDepth(p){
+return cm(Math.max(p.depth,...(p.boxes||[]).filter(b=>!b.parked).map(b=>b.y+b.h)))
+}
+function shelfTotal(p){return cm(p.levels.reduce((a,b)=>a+b,0)+shelfBoards(p)*p.board)}
+function syncOptions(k,p){
+$('rackOptions').hidden=k!==28;$('pcOptions').hidden=k!==27
+for(let el of $('pcOptions').querySelectorAll('input,select')){
+el.disabled=k!==27
+el.value=Object.hasOwn(p,el.id)?p[el.id]??'':pcDefaults[el.id]
+}
+$('postWidth').disabled=k!==28
+$('postWidth').value=p.post??''
+$('openBottom').value=p.openBottom?'open':'closed'
+$('levelMode').value=p.levels?'custom':'even'
+$('levels').replaceChildren()
+if(Array.isArray(p.levels)){
+levelInputs({...p,rows:Math.min(12,p.levels.length)},p.levels)
+}
+}
+function levelInputs(p,values=[]){
+let box=$('levels')
+if(!Number.isInteger(p.rows)||p.rows<1||p.rows>12)return
+let net=Math.max(1,(p.total-shelfBoards(p)*p.board)/p.rows)||1
+while(box.children.length>p.rows)box.lastChild.remove()
+while(box.children.length<p.rows){
+let i=box.children.length
+// 累计后取差，避免 100 cm 分成 3 层时逐层四舍五入丢失 0.1 cm。
+let value=i<values.length?(Number.isFinite(values[i])?values[i]:''):cm(cm((i+1)*net)-cm(i*net))
+box.insertAdjacentHTML('beforeend','<label>第 '+(i+1)+' 层净高<input type="number" min="1" max="400" step="0.1" required value="'+value+'"></label>')
+}
+}
+// 以物件自身左后下角为原点。例如第二层左格的底面 = 两块板厚 + 第一层净高。
+// 桌组洞洞板以机位左后角和桌面为基准。例如桌高 75、板底距桌面 60，则板底在桌组底部以上 135 cm。
+const isPeg=b=>b.place==='peg'||b.place==='rear'
+const aboveDesk=b=>b.place==='top'||isPeg(b)
+// 桌后间隙从板的正面量到桌后沿。板厚 3 cm、间隙 2 cm 时板占 y=-5 到 -2，桌后共需 5 cm。
+// 多个机位共用一条桌后沿，取最大伸出量，避免多块板的预留距离重复相加。
+function rearDepth(p){
+return cm(Math.max(0,...(p.boxes||[]).filter(b=>b.place==='rear').map(b=>b.y+b.h)))
+}
+function accessories(k,p){
+return (p.boxes||[]).filter(b=>k!==28||!b.parked).map(b=>{
+let {x,y,z,w,h,height}=b
+if(k===28){
+x+=postWidth(p)+(p.openBottom&&b.row===1?0:(b.col-1)*(cellWidth(p)+p.board))
+z+=shelfFloor(p,b.row)
+}else{
+x+=(b.seat-1)*p.width
+if(b.place==='right')x+=p.width-w-10
+if(b.place==='left')x+=10
+if(b.place==='rear')y=cm(-b.y-b.h)
+if(aboveDesk(b))z=cm(z+p.rise)
+}
+return {...b,x,y,z,w,h,height}
+})
+}
+function volumes(f){
+let blocks=[]
+model(f,(x,y,z,u,v,t)=>blocks.push([x,y,z,u,v,t]))
+return blocks
+}
+// 贴边合法，只有三个轴都进入对方内部才算碰撞。桌下柜可贴桌板底面，但不可穿入桌腿。
+function intersects(a,b){return [0,1,2].every(i=>Math.min(a[i+3],b[i+3])-Math.max(a[i],b[i])>1e-6)}
+function boxIssue(k,p){
+if(p.boxes===undefined)return ''
+if(!Array.isArray(p.boxes))return '方块数据无效'
+if(!p.boxes.length)return ''
+let [w,h,height]=dimensions(k,{...p,boxes:[]})
+let blocks=volumes({...item(k,0,0),w,h,height,spec:{...p,boxes:[]}})
+for(let b of p.boxes){
+if(k===27&&b?.place==='rear'&&b.z< -p.rise)return '洞洞板底边低于桌组底部，请提高安装高度'
+if(!b||(b.color!==undefined&&!validColor(b.color))||typeof b.title!=='string'||b.title.length>24||!['x','y','z','w','h','height'].every(n=>Number.isFinite(b[n])&&b[n]>=(n==='z'&&k===27&&b.place==='rear'?-p.rise:['x','y','z'].includes(n)?0:1)&&b[n]<=(k===28&&['h','y'].includes(n)?5000:500)&&cm(b[n])===b[n]))return '请检查占位尺寸和偏移量'
+if(k===28&&b.parked===true){
+if(!Number.isInteger(b.row)||b.row<1||!Number.isInteger(b.col)||b.col<1)return '暂存位置无效'
+continue
+}
+if(b.parked!==undefined&&b.parked!==false)return '暂存状态无效'
+if(k===28&&p.openBottom&&b.row===1&&b.col!==1)return '底层整宽留空，请选择第 1 格，并用向右偏移调整箱子位置'
+if(k===28?(!Number.isInteger(b.row)||b.row<1||b.row>p.rows||!Number.isInteger(b.col)||b.col<1||b.col>p.cols):
+(!Number.isInteger(b.seat)||b.seat<1||b.seat>p.seats||!['top','under','left','right','cabinet','peg','rear'].includes(b.place)))return '请检查方块所在的层、格或机位'
+}
+for(let b of accessories(k,p)){
+let {x,y,z,w:width,h:depth,height:t,title}=b
+let bounds=[x,y,z,x+width,y+depth,z+t]
+let open=k===28&&floorSlot(p,b.row)
+// 这里 x 已含左柱宽。例如总宽 120、柱宽 2，箱子右边可到 118。底层向前伸出不受层板深度限制。
+if(open&&cm(y+depth)>5000)return title+' 超出模拟器 5000 cm 的户型范围'
+if(open&&(x+width>p.width-postWidth(p)+1e-6||z+t>shelfFloor(p,2)-p.board+1e-6))return title+' 超出底层净宽或净高'
+if(k===28&&overhang(p,b)>overLimit(p,b.row))return extensionText(p,b)+'，超过架深 30% 的上限 '+overLimit(p,b.row)+' cm'
+if(x<0||x+width>w+1e-6||(k===27&&y+depth>p.desk+1e-6)||
+(k===28?z+t>height+1e-6:x<(b.seat-1)*p.width||x+width>b.seat*p.width||(!aboveDesk(b)&&z+t>p.rise-4)))
+return title+' 超出可用空间'+(k===27&&!aboveDesk(b)?'，桌下净高 '+(p.rise-4)+' cm':'')
+if(blocks.some(q=>intersects(bounds,q)))return title+(k===28?' 与层板、隔板或其他方块重叠':' 与桌腿、设备或其他方块重叠')
+blocks.push(bounds)
+}
+return ''
+}
+function copyAlias(title,used){
+let base=(title||'占位方块').trim().replace(/ 副本(?: \d+)?$/,'')
+for(let i=1;;i++){
+let suffix=' 副本'+(i===1?'':' '+i)
+let name=base.slice(0,24-suffix.length)+suffix
+if(!used.includes(name))return name
+}
+}
+function readBox(row){
+if(row.dataset.parked)return {...JSON.parse(row.dataset.parked),title:row.querySelector("input").value,color:row.querySelector("[name=color]").value}
+return Object.fromEntries([...row.querySelectorAll('input,select')].map(el=>[el.name,el.type==='number'?el.valueAsNumber:el.value]))
+}
+function duplicateBox(row){
+let original=readBox(row),rows=$('boxRows')
+let copy={...original,title:copyAlias(original.title,[...rows.children].map(r=>r.querySelector('[name=title]').value))}
+let spec=refreshDesign()?.spec
+// 先试相邻位置，例如宽 20、左偏 5 的箱子，副本从左偏 25 开始。放不下时保留尺寸让用户换格。
+if(spec){
+let candidates=[{x:cm(copy.x+copy.w)},{x:cm(copy.x-copy.w)},{y:cm(copy.y+copy.h)},{y:cm(copy.y-copy.h)}]
+if(designing===28){
+for(let r=1;r<=spec.rows;r++)for(let c=1;c<=spec.cols;c++)candidates.push({row:r,col:c,x:0,y:0})
+}else if(spec.seats===2)candidates.push({seat:3-copy.seat})
+for(let pos of candidates){
+let next={...copy,...pos}
+if(!boxIssue(designing,{...spec,boxes:[...spec.boxes,next]})){copy=next;break}
+}
+}
+let added=appendBox(copy)
+row.after(added)
+refreshDesign()
+added.scrollIntoView({block:'nearest'})
+added.querySelector('[name=title]').select()
+}
+function appendBox(saved,cabinet=false){
+let game=designing===27,row=document.createElement('fieldset')
+let b=saved||{title:cabinet?'桌下柜':'占位方块',w:cabinet?40:game?12:20,h:cabinet?45:game?12:20,height:cabinet?60:15,x:0,y:game&&!cabinet?22:0,z:0,row:1,col:1,seat:1,place:cabinet?'left':'top'}
+row.innerHTML='<div class="row"><label>别名<input name="title" maxlength="24" placeholder="例如 收纳箱"></label><input name="color" type="color" class="swatch" aria-label="占位块颜色" title="占位块颜色"><button type="button" class="duplicateBox">复制</button><button type="button" class="removeBox">移除</button></div><div class="specGrid"></div>'
+row.querySelector('input').value=b.title
+let grid=row.lastChild
+if(!game&&b.parked){
+row.dataset.parked=JSON.stringify(b)
+grid.textContent='已暂存 · '+[b.w,b.h,b.height].join(' × ')+' cm'
+grid.style.display='block'
+}
+if(game)grid.innerHTML='<label>位置<select name="place"><option value="top">桌面</option><option value="under">桌下</option><option value="left">柜 · 左侧</option><option value="right">柜 · 右侧</option><option value="cabinet">柜 · 自由摆放</option></select></label>'
+let peg=game&&isPeg(b)
+if(peg)grid.innerHTML='<label>安装位置<select name="place"><option value="peg">桌面安装</option><option value="rear">桌后安装</option></select></label>'
+if(game)grid.querySelector('select').value=b.place
+for(let [key,label] of Object.entries({...game?{seat:'机位编号'}:{row:'第几层（从下）',col:'第几格（从左）'},w:'宽',h:peg?'板厚':'深',height:'高',x:peg?'距机位左边':'向右偏移',y:peg?'距桌后沿':'向前偏移',z:peg?'底边距桌面':'向上偏移'})){
+if(row.dataset.parked)break
+let field=document.createElement('label')
+field.innerHTML=label+'<input required type="number" max="500" min="'+(['x','y','z'].includes(key)?0:1)+'" step="'+(['seat','row','col'].includes(key)?1:0.1)+'" name="'+key+'">'
+if(!game&&['h','y'].includes(key))field.firstElementChild.max=5000
+field.firstElementChild.value=b[key]
+grid.append(field)
+}
+if(peg){
+let mode=grid.querySelector('select'),gap=grid.querySelector('[name=y]'),bottom=grid.querySelector('[name=z]')
+let tip=document.createElement('small');row.append(tip)
+function updateMount(){
+let rear=mode.value==='rear'
+gap.parentElement.firstChild.textContent=rear?'桌后间隙':'距桌后沿'
+bottom.min=rear?-500:0
+tip.textContent=rear?'间隙从桌后沿量到板正面。底边距桌面可填负数，例如 −10 表示低于桌面 10 cm。':'洞洞板从桌后沿向桌内摆放。'
+}
+mode.oninput=updateMount
+updateMount()
+}
+let picker=row.querySelector('[name=color]')
+picker.value=boxColor(b)
+let updateCopy=()=>picker.hidden=row.querySelector('.duplicateBox').hidden=game&&!['top','under'].includes(grid.querySelector('select').value)
+if(game)grid.querySelector('select').addEventListener('change',updateCopy)
+updateCopy()
+row.querySelector('.duplicateBox').onclick=()=>duplicateBox(row)
+row.querySelector('.removeBox').onclick=()=>{row.remove();refreshDesign()}
+$('boxRows').append(row)
+return row
+}
+$('boxAdd').onclick=()=>{appendBox();refreshDesign()}
+$('pegAdd').onclick=()=>{
+let width=+$('settings').querySelector('[name=width]').value
+appendBox({title:'洞洞板',place:'peg',seat:1,w:80,h:3,height:60,x:Math.max(0,Math.floor((width-80)/2)),y:0,z:60})
+refreshDesign()
+$('boxRows').lastElementChild.scrollIntoView({block:'nearest'})
+}
+$('cabAdd').onclick=()=>{appendBox(null,true);refreshDesign()}
+
+function boxArt(k,p){
+return accessories(k,p).map(b=>k===27&&isPeg(b)?'<g transform="translate('+b.x+' '+b.y+')">'+art(32,b.w,b.h)+'</g>':'<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" fill="'+boxColor(b)+'" stroke="#67448a" stroke-dasharray="3 1"/>').join('')
+}
+function validDesign(k,p){
+if(k===28&&p?.metal!==undefined&&(!Number.isInteger(p.rows)||p.rows<1||p.rows>12||!metalValid(p)))return false
+if(k===27){
+p={...pcDefaults,...p}
+if(!['base','arm'].includes(p.mountType)||!['left','right'].includes(p.towerSide)||!['off','solid','rgb'].includes(p.lighting)||
+ ![p.shell,p.accent].every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)))return false
+for(let id of ['lift','reach','caseW','caseD','caseH']){
+let el=$(id)
+if(!Number.isInteger(p[id])||p[id]<+el.min||p[id]>+el.max)return false
+}
+}
+if(k===28&&p?.post!==undefined&&(!Number.isFinite(p.post)||p.post<.1||p.post>100||cm(p.post)!==p.post))return false
+if(k===28&&p?.openBottom!==undefined&&typeof p.openBottom!=='boolean')return false
+if(k===28&&p?.levels!==undefined){
+if(!Array.isArray(p.levels)||p.levels.length!==p.rows||!p.levels.every(v=>Number.isFinite(v)&&v>=1&&v<=400&&cm(v)===v)||
+ !Number.isInteger(p.board)||p.total!==shelfTotal(p)||p.total<20||p.total>400)return false
+}
+if(!p||!fields[k].every(([key,,def,min,max])=>key==="total"&&p.levels||Number.isInteger(p[key])&&p[key]>=min&&p[key]<=max))return false
+return k===27?!pcError(p):cellWidth(p)>0&&p.total>shelfBoards(p)*p.board
+}
+function dimensions(k,p){
+if(k===28)return [p.width,rackDepth(p),p.total]
+// 屏幕高按 16:9 估算，底座 12 cm，机箱高 48 cm，电竞椅高 125 cm。
+return [p.width*p.seats,cm(p.desk+p.space+rearDepth(p)),Math.max(125,...(p.boxes||[]).filter(aboveDesk).map(b=>cm(p.rise+b.z+b.height)),p.rise+(p.caseH??48),p.rise+(p.mountType==="arm"?p.lift:12)+Math.ceil(p.monitor*9/16))]
+}
+// 每个机位单独记录相对桌面左后角的位置。例如 1-key 的 [30,50] 表示第二机位键盘左边距 30、后边距 50 cm。
+// 从夹座中心到屏幕背面中心的水平投影。向右伸 40 cm、偏转 30°，夹座位于屏幕中心左侧 20 cm。
+function armGeometry(p,a){
+let center=a.x+a.w/2,dy=a.y-3
+let pose=p.arms?.[a.key]
+let dx=pose?pose.side*pose.length*Math.sin(pose.angle*Math.PI/180):a.w*.32
+return {center,pivot:pose?.pivot??center-dx,side:pose?.side??1,angle:pose?.angle??cm(Math.atan2(dx,dy)*180/Math.PI),length:pose?.length??cm(Math.hypot(dx,dy))}
+}
+function armPath(p,a){
+let {pivot,center}=armGeometry(p,a)
+return 'M'+pivot+' 3L'+center+' '+a.y
+}
+const screenYaw=(p,key)=>p.screenAngles?.[key]??0
+function screenCorners(a,angle){
+let c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180),center=a.x+a.w/2
+return [[-a.w/2,0],[a.w/2,0],[a.w/2,a.h],[-a.w/2,a.h]].map(([x,y])=>[center+x*c-y*s,a.y+x*s+y*c])
+}
+function equipment(p,i){
+let x=i*p.width,{mid,tower,back}=station(p,x)
+function part(id,label,u,y,w,h){
+let key=i+'-'+id,[left,top]=p.positions?.[key]??[u-x,y]
+return {key,label,x:left,y:top,w,h}
+}
+let screens=Array.from({length:p.screens},(_,j)=>part('screen'+j,'屏幕 '+(j+1),mid-(p.monitor*p.screens+2*(p.screens-1))/2+j*(p.monitor+2),back,p.monitor,6))
+return [...screens,part('pc','机箱',tower,2,p.caseW,p.caseD),part('key','键盘',mid-20,p.desk-21,40,13),part('chair','电竞椅',x+p.width/2-35,p.desk,70,70)]
+}
+function deskError(p){
+if(p.screenAngles!==undefined){
+if(!p.screenAngles||typeof p.screenAngles!=='object'||Array.isArray(p.screenAngles))return '屏幕朝向参数无效'
+for(let [key,v] of Object.entries(p.screenAngles))if(!/^[01]-screen[0-2]$/.test(key)||!Number.isFinite(v)||v< -80||v>80)return '屏幕朝向范围为 −80°～80°'
+}
+if(p.arms!==undefined){
+if(!p.arms||typeof p.arms!=='object'||Array.isArray(p.arms))return '悬臂参数无效'
+for(let [key,v] of Object.entries(p.arms)){
+if(!/^[01]-screen[0-2]$/.test(key)||!v||(v.pivot!==undefined&&(!Number.isFinite(v.pivot)||v.pivot<3||v.pivot>350))||![-1,1].includes(v.side)||!Number.isFinite(v.length)||v.length<7||v.length>100||!Number.isFinite(v.angle)||v.angle<0||v.angle>85)return '悬臂角度或长度无效'
+}
+}
+if(!p.positions)return ''
+if(typeof p.positions!=='object'||Array.isArray(p.positions))return '桌面位置无效'
+for(let [key,pos] of Object.entries(p.positions)){
+if(!/^[01]-(pc|key|chair|screen[0-2])$/.test(key)||!Array.isArray(pos)||pos.length!==2||!pos.every(n=>Number.isFinite(n)&&n>=0&&n<=350))return '桌面位置无效'
+}
+for(let i=0;i<p.seats;i++){
+let items=equipment(p,i)
+for(let a of items){
+if(a.key.includes('screen')){
+let corners=screenCorners(a,screenYaw(p,a.key))
+if(corners.some(([x,y])=>x<0||x>p.width||y<0||y>p.desk))return a.label+' 旋转后超出桌边，请先平移屏幕'
+}
+if(p.mountType==='arm'&&a.key.includes('screen')){
+let {pivot}=armGeometry(p,a)
+if(pivot<3-1e-6||pivot>p.width-3+1e-6)return a.label+' 夹座超出桌边，请平移屏幕或减小偏转角度'
+}
+if(a.x<0||a.y<0||a.x+a.w>p.width||a.y+a.h>(a.key.endsWith('chair')?p.desk+p.space:p.desk)||a.key.includes('screen')&&p.mountType==='arm'&&(a.y<10||a.y>60))return a.label+' 超出可用范围，请调整或恢复默认位置'
+}
+}
+// 同一设备的各部件可以相交。不同设备按实际立体外形检查，键盘可以放在悬空屏幕下方。
+let [w,h,height]=dimensions(27,{...p,boxes:[]}),occupied=[]
+model({...item(27,0,0),w,h,height,spec:{...p,boxes:[]}},(x,y,z,u,v,t,color,tag)=>{
+if(tag)occupied.push({tag,b:[x,y,z,u,v,t]})
+})
+for(let i=0;i<occupied.length;i++){
+let a=occupied[i]
+for(let j=0;j<i;j++){
+let b=occupied[j]
+if(a.tag!==b.tag&&intersects(a.b,b.b))return a.tag+' 与 '+b.tag+' 重叠，请调整位置'
+}
+}
+return ''
+}
+let screenAngles={},arms={},underDesk=false,deskOriginal,positions={},deskDraft,deskDrag,deskItems=[],deskSeat=0
+const deskDialog=$('deskDialog'),surfaceMap=$('surfaceMap')
+function paintDesk(selected){
+let p=deskDraft,i=deskSeat
+deskItems=underDesk?[]:equipment(p,i)
+// 先按旧方案的左右定位算出真实位置，再减去机位起点。例如第二张 160 cm 桌的右柜宽 40，左边距为 110 cm。
+accessories(27,p).forEach((b,n)=>{
+if((!aboveDesk(b))===underDesk&&b.seat===i+1)deskItems.push({...b,x:cm(b.x-i*p.width),key:'box'+n,label:b.title||'方块',box:n})
+})
+let selectedItem=deskItems.find(a=>a.key===selected)||deskItems[0]
+$('deskItem').replaceChildren(...deskItems.map(a=>new Option(a.label+(p.mountType==='arm'&&a.key.includes('screen')?' · 悬臂':''),a.key)))
+$('deskItem').value=selectedItem.key
+let scale=p.width/160
+let extra=underDesk?0:deskDrag?.margin??(rearDepth(p)?rearDepth(p)+12:0)
+surfaceMap.setAttribute('viewBox',[-2,-2-extra,p.width+4,p.desk+p.space+4+extra].join(' '))
+let html=rect(0,0,p.width,p.desk+p.space,2,'#e5eeeb')+rect(0,0,p.width,p.desk,2,'#203345')
+if(extra)html+=rect(0,-extra,p.width,extra,1,'#e9f3ef','#89b8ac')
+for(let n=10;n<p.width;n+=10)html+=rect(n,0,.2,p.desk,0,'#ffffff30','none')
+for(let n=10;n<p.desk;n+=10)html+=rect(0,n,p.width,.2,0,'#ffffff30','none')
+if(underDesk)for(let x of [4,p.width-9])for(let y of [3,p.desk-8])html+=rect(x,y,5,5,.4,'#eb9d65')
+for(let a of [...deskItems].sort((a,b)=>(a===selectedItem)-(b===selectedItem))){
+let screen=a.key.includes('screen'),pc=a.key.endsWith('pc')
+if(screen&&p.mountType==='arm'){
+// 悬臂和屏幕共用同一设备编号。例如机位 1 的第二支悬臂对应 0-screen1，拖动后只保存一次坐标。
+let path=armPath(p,a)
+let stroke=a===selectedItem?'#ffb84b':'#98acbc'
+html+='<g data-part="'+a.key+'" style="cursor:grab"><path d="'+path+'" fill="none" stroke="'+stroke+'" stroke-width="2.5"/><path d="'+path+'" fill="none" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke"/>'+rect(armGeometry(p,a).pivot-3,0,6,5,1,stroke)+'</g>'
+}
+let fill=a.key.endsWith('chair')?'#758494':isPeg(a)?'#e0bc8a':underDesk&&a.place!=='under'?'#bad5db':screen?'#64d8cd':pc?p.shell:a.box!=null?boxColor(a):'#cad9ef'
+let font=Math.min(4*scale,a.h*.68,a.w/(a.label.length+1))
+html+='<g data-part="'+a.key+'" style="cursor:grab" transform="translate('+a.x+' '+a.y+')'+(screen?' rotate('+screenYaw(p,a.key)+' '+a.w/2+' 0)':'')+'"><rect width="'+a.w+'" height="'+a.h+'" rx="1" fill="'+fill+'" stroke="'+(a===selectedItem?'#ffb84b':'#ffffff99')+'" stroke-width="'+(a===selectedItem?1.1:.4)+'"/><text x="'+a.w/2+'" y="'+a.h/2+'" font-size="'+font+'" font-weight="600" dominant-baseline="central" text-anchor="middle" fill="#132636" stroke="#ffffffaa" stroke-width=".45" style="paint-order:stroke">'+escapeName(a.label)+'</text></g>'
+}
+surfaceMap.innerHTML=html
+let rear=selectedItem.place==='rear'
+$('deskY').parentElement.firstChild.textContent=rear?'桌后间隙 (cm)':'距后沿 (cm)'
+$('deskX').value=selectedItem.x;$('deskY').value=rear?cm(-selectedItem.y-selectedItem.h):selectedItem.y
+let activeScreen=selectedItem.key.includes('screen')
+$('screenPose').hidden=!activeScreen
+if(activeScreen){
+let angle=screenYaw(p,selectedItem.key)
+$('screenAngle').value=angle
+for(let button of $('screenPresets').children)button.setAttribute('aria-pressed',+button.dataset.screen===angle)
+}
+let activeArm=p.mountType==='arm'&&selectedItem.key.includes('screen')
+$('armPose').hidden=!activeArm
+if(activeArm){
+let g=armGeometry(p,selectedItem)
+$('armSide').value=g.side;$('armAngle').value=g.angle;$('armLength').value=g.length
+for(let button of $('armDirections').children)button.setAttribute('aria-pressed',+button.dataset.side===g.side)
+for(let button of $('armPresets').children)button.setAttribute('aria-pressed',Math.abs(+button.dataset.angle-g.angle)<.05)
+}
+let issue=deskError(p)||boxIssue(27,p)
+$('deskDone').disabled=!!issue
+$('deskMessage').textContent=issue||'未发现重叠 · 距右边 '+cm(p.width-selectedItem.x-selectedItem.w)+' cm · 距前沿 '+cm((selectedItem.key.endsWith('chair')?p.desk+p.space:p.desk)-selectedItem.y-selectedItem.h)+' cm'
+if(rear&&!issue)$('deskMessage').textContent='板厚 '+selectedItem.h+' cm · 桌后间隙 '+$('deskY').value+' cm · 整组桌后预留 '+rearDepth(p)+' cm'
+$('deskMessage').style.color=issue?'#aa3821':'#126854'
+}
+$('screenPresets').innerHTML=Array.from({length:17},(_,i)=>{let angle=(i-8)*10;return '<button type="button" data-screen="'+angle+'">'+(angle>0?'+':'')+angle+'°</button>'}).join('')
+$('screenPresets').onclick=e=>{
+if(e.target.dataset.screen===undefined)return
+$('screenAngle').value=e.target.dataset.screen
+$('screenAngle').dispatchEvent(new Event('change'))
+}
+$('screenAngle').onchange=()=>{
+let a=deskItems.find(t=>t.key===$('deskItem').value),angle=$('screenAngle').valueAsNumber
+if(!Number.isFinite(angle)||angle< -80||angle>80)return paintDesk(a.key)
+deskDraft.screenAngles[a.key]=angle;paintDesk(a.key)
+}
+// 只更新当前选中的屏幕。旧存档或拖动生成的小数角度继续保留，点预设时才切换到整十度。
+$('armPresets').innerHTML=Array.from({length:9},(_,i)=>'<button type="button" data-angle="'+i*10+'">'+i*10+'°</button>').join('')
+for(let [group,field,attribute] of [['armDirections','armSide','side'],['armPresets','armAngle','angle']]){
+$(group).onclick=e=>{
+let value=e.target.dataset[attribute]
+if(value===undefined)return
+$(field).value=value
+$(field).dispatchEvent(new Event('change'))
+}
+}
+for(let id of ['armSide','armAngle','armLength'])$(id).onchange=()=>{
+let p=deskDraft,a=deskItems.find(t=>t.key===$('deskItem').value)
+let side=+$('armSide').value,angle=$('armAngle').valueAsNumber,length=$('armLength').valueAsNumber
+if(!Number.isFinite(angle)||!Number.isFinite(length)||angle<0||angle>85||length<7||length>100){
+paintDesk(a.key);$('deskMessage').textContent='角度范围 0～85°，长度范围 7～100 cm。';return
+}
+// 以当前夹座为旋转基准。例如夹座 x=60，长度 40、偏转 30°，左右伸展时屏幕中心分别为 40 和 80。
+let pivot=armGeometry(p,a).pivot
+p.arms[a.key]={side,angle,length,pivot}
+p.positions[a.key]=[cm(pivot+side*length*Math.sin(angle*Math.PI/180)-a.w/2),cm(3+length*Math.cos(angle*Math.PI/180))]
+paintDesk(a.key)
+}
+function placePart(a,x,y){
+let p=deskDraft,arm=a.key.includes('screen')&&p.mountType==='arm'
+x=cm(clamp(x,p.width-a.w));y=a.place==='rear'?cm(clamp(-y-a.h,500)):cm(Math.max(arm?10:0,Math.min(y,(a.key.endsWith('chair')?p.desk+p.space:p.desk)-a.h,arm?60:Infinity)))
+if(a.box!=null){
+// 拖过的柜子保存绝对桌内坐标，避免重新打开时再次叠加左右预设的偏移。
+let b=p.boxes[a.box]
+if(b.place==='left'||b.place==='right')b.place='cabinet'
+Object.assign(b,{x,y})
+}
+else{
+if(arm){
+let g=armGeometry(p,a),dx=g.center-g.pivot
+p.arms[a.key]={side:g.side,angle:y===a.y?g.angle:cm(Math.atan2(Math.abs(dx),y-3)*180/Math.PI),length:y===a.y?g.length:cm(Math.hypot(dx,y-3)),pivot:g.pivot+x-a.x}
+}
+p.positions[a.key]=[x,y]
+}
+paintDesk(a.key)
+}
+const deskPoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(surfaceMap.getScreenCTM().inverse())
+surfaceMap.onpointerdown=e=>{
+let key=e.target.closest('[data-part]')?.dataset.part
+if(!key||deskDrag||e.button!==0)return
+let a=deskItems.find(t=>t.key===key),p=deskPoint(e)
+deskDrag={a,margin:rearDepth(deskDraft)?rearDepth(deskDraft)+12:0,dx:p.x-a.x,dy:p.y-a.y,id:e.pointerId}
+surfaceMap.setPointerCapture(e.pointerId);paintDesk(key)
+}
+surfaceMap.onpointermove=e=>{
+if(e.pointerId!==deskDrag?.id)return
+let p=deskPoint(e)
+placePart(deskDrag.a,p.x-deskDrag.dx,p.y-deskDrag.dy)
+}
+surfaceMap.onlostpointercapture=()=>deskDrag=null
+$('deskItem').onchange=e=>paintDesk(e.target.value)
+$('deskSeat').onchange=e=>{deskSeat=+e.target.value;paintDesk()}
+for(let id of ['deskX','deskY'])$(id).onchange=()=>{
+let a=deskItems.find(t=>t.key===$('deskItem').value)
+if(!$(id).value)return paintDesk(a.key)
+let y=$('deskY').valueAsNumber
+placePart(a,$('deskX').valueAsNumber,a.place==='rear'?-y-a.h:y)
+}
+$('arrange').onclick=()=>openPlacement(false)
+$('arrangeUnder').onclick=()=>openPlacement(true)
+function openPlacement(under){
+deskDraft=structuredClone(refreshDesign(true))
+if(!deskDraft)return
+underDesk=under
+let seats=Array.from({length:deskDraft.seats},(_,i)=>i).filter(i=>!under||deskDraft.boxes.some(b=>b.seat===i+1&&!aboveDesk(b)))
+if(!seats.length)return
+deskOriginal=structuredClone(deskDraft.boxes);deskSeat=seats[0]
+$('deskHeading').textContent=under?'摆放桌下柜':'手动摆放桌面'
+$('deskHelp').textContent=(under?'拖动柜子或桌下方块，橙色为桌腿。':'拖动设备，或选中后输入位置。')+'上方为桌后沿，网格每格 10 cm。'
+$('deskSeat').replaceChildren(...seats.map(i=>new Option('机位 '+(i+1),i)))
+if(!under&&deskDraft.mountType==='arm')$('deskHelp').textContent='拖动悬臂、屏幕或椅子调整位置，橙色表示当前选中。网格每格 10 cm。'
+deskDialog.showModal();paintDesk()
+}
+$('deskReset').onclick=()=>{
+for(let a of deskItems)if(a.box==null){delete deskDraft.positions[a.key];delete deskDraft.arms[a.key];delete deskDraft.screenAngles[a.key]}
+else Object.assign(deskDraft.boxes[a.box],deskOriginal[a.box])
+paintDesk()
+}
+$('deskCancel').onclick=()=>deskDialog.close()
+$('deskDone').onclick=()=>{
+positions=deskDraft.positions;arms=deskDraft.arms;screenAngles=deskDraft.screenAngles
+deskDraft.boxes.forEach((b,i)=>{
+let row=$('boxRows').children[i]
+for(let id of ['x','y','place'])row.querySelector('[name='+id+']').value=b[id]
+})
+deskDialog.close();refreshDesign()
+}
+
+// 新建表单独立于房间和命名方案。例如桌宽暂填 90 cm 时即使放不下双屏，也保留输入以便稍后调整。
+const studioKey='fangcun.v1.studio'
+let designs={last:27},designing,editing
+try{
+let saved=JSON.parse(localStorage.getItem(studioKey))
+if(saved&&[27,28,35].includes(saved.last))designs=saved
+}catch{ /* 存储不可用时，下次写入会提示仅在当前页面保留。 */ }
+function saveStudio(p){
+if(editing)return
+designs.last=aluminum?35:designing
+designs[designs.last]=structuredClone(p)
+try{
+localStorage.setItem(studioKey,JSON.stringify(designs))
+$('studioStatus').textContent='配置已自动保存'
+}catch{$('studioStatus').textContent='仅当前页面保留'}
+}
+// 只有确认后才写回表单。暂存保留同一条记录及别名，重新摆放时只改变格号和偏移。
+let rack,layer,chosen,rackDrag
+function slots(p,row){
+let open=p.openBottom&&row===1
+let floor=shelfFloor(p,row)
+return Array.from({length:open?1:p.cols},(_,i)=>({
+row,col:i+1,x:postWidth(p)+i*(cellWidth(p)+p.board),w:open?p.width-2*postWidth(p):cellWidth(p),
+floor,height:cm(shelfFloor(p,row+1)-p.board-floor)
+}))
+}
+function drawRack(message=''){
+let p=rack,items=p.boxes,allSlots=Array.from({length:p.rows},(_,i)=>slots(p,i+1)).flat()
+let current=slots(p,layer),selected=items[chosen]
+let furthest=Math.max(p.depth,...items.filter(b=>!b.parked&&b.row===layer).map(b=>b.y+b.h))
+// 落地层在箱子前方保留一段可拖动空间，放下后随最远位置继续扩展。
+let layerDepth=floorSlot(p,layer)?furthest+Math.max(20,p.depth/2):Math.max(p.depth*1.3,furthest)
+$('rackLayer').value=layer
+$('rackPick').replaceChildren(...items.map((b,i)=>new Option((b.parked?'暂存':'第 '+b.row+' 层 '+b.col+' 格')+' · '+(b.title||'占位')+' #'+(i+1),i)))
+$('rackPick').value=chosen
+$('rackColor').disabled=!selected;if(selected)$('rackColor').value=boxColor(selected)
+$('parkBox').disabled=!selected||selected.parked
+$('spreadLayer').disabled=!items.some(b=>!b.parked&&b.row===layer)
+$('spreadRack').disabled=!items.some(b=>!b.parked)
+for(let id of ['rackAll','rackFront','rackTop']){
+let svg=$(id),all=id==='rackAll',top=id==='rackTop',height=all?p.total:top?layerDepth:current[0].height
+svg.setAttribute('viewBox',[-1,-1,p.width+2,height+2].join(' '))
+let html=rect(0,0,p.width,top?p.depth:height,0,'#b58e69','none')
+for(let s of all?allSlots:current){
+let y=all?height-s.floor-s.height:0
+html+='<rect data-slot="'+s.row+'-'+s.col+'" x="'+s.x+'" y="'+y+'" width="'+s.w+'" height="'+(all?s.height:top?p.depth:height)+'" fill="'+(s.row===layer?'#dff2e9':'#fffaf3')+'"/>'
+}
+for(let i of [...items.keys()].sort((a,b)=>(a===chosen)-(b===chosen))){
+let b=items[i]
+if(b.parked||!all&&b.row!==layer)continue
+let slot=allSlots.find(s=>s.row===b.row&&s.col===b.col)
+if(!slot)continue
+let x=slot.x+b.x,y=top?b.y:height-(all?slot.floor:0)-b.z-b.height,h=top?b.h:b.height
+let title=escapeName(b.title||'占位'),font=Math.min(p.width/20,h*.5,b.w/(b.title.length+1))
+html+='<g data-box="'+i+'" transform="translate('+x+' '+y+')">'+rect(0,0,b.w,h,1,boxColor(b),i===chosen?'#057456':'#ffffff')+'<text x="'+b.w/2+'" y="'+h/2+'" font-size="'+font+'" text-anchor="middle" dominant-baseline="central" fill="'+(boxInk(b))+'">'+title+'</text></g>'
+if(top&&overhang(p,b)>0){
+let n=overhang(p,b)+' cm'
+html+='<text pointer-events="none" x="'+(x+b.w/2)+'" y="'+(y+h-1)+'" font-size="'+Math.min(5,b.w/(n.length*.7),h*.32)+'" text-anchor="middle" fill="#fff6c9" stroke="#884514" stroke-width=".6" paint-order="stroke">+'+n+'</text>'
+}
+}
+if(top)html+='<path d="M0 '+p.depth+'H'+p.width+'" pointer-events="none" stroke="#c07830" stroke-dasharray="3 2"/>'
+svg.innerHTML=html
+}
+let parked=''
+items.forEach((b,i)=>{
+if(b.parked)parked+='<tr><td data-box="'+i+'"><span style="color:'+boxColor(b)+'">■</span> '+escapeName(b.title||'占位')+' #'+(i+1)+'</td><td>'+[b.w,b.h,b.height].join(' × ')+'</td><td><button data-put="'+i+'">放入本层</button></td></tr>'
+})
+$('parkRows').innerHTML=parked||'<tr><td colspan="3">把占位块拖到这里暂存</td></tr>'
+let issue=boxIssue(28,p)
+$('rackDone').disabled=!!issue
+$('rackMsg').textContent=message||issue||(selected&&!selected.parked?selected.title+' · 第 '+selected.row+' 层 '+selected.col+' 格 · 向右 '+selected.x+' / 向前 '+selected.y+' / 向上 '+selected.z+' cm':'本层净高 '+current[0].height+' cm')
+if(!message&&!issue){
+let extensions=items.filter(b=>!b.parked&&b.row===layer&&overhang(p,b)>0)
+$('rackMsg').textContent+=' · 橙线为架前沿'+(floorSlot(p,layer)?'，本层不限伸出量':'，最多伸出 '+overLimit(p,layer)+' cm')
+for(let b of extensions)$('rackMsg').textContent+=' · '+extensionText(p,b)
+}
+$('rackMsg').style.color=message||issue?'#a53b25':'#126854'
+}
+function spreadBoxes(all){
+let boxes=rack.boxes.map(b=>({...b}))
+let target=boxes.filter(b=>!b.parked&&(all||b.row===layer))
+for(let row of new Set(target.map(b=>b.row))){
+for(let slot of slots(rack,row)){
+let group=target.filter(b=>b.row===row&&b.col===slot.col).sort((a,b)=>a.x-b.x)
+if(!group.length)continue
+// 以毫米累计分配余量。例如净宽 116 cm，两个箱子分别宽 20、30 cm，三段间隙各 22 cm。
+let free=Math.floor(slot.w*10+1e-6)-group.reduce((n,b)=>n+Math.round(b.w*10),0)
+if(free<0){drawRack('第 '+row+' 层第 '+slot.col+' 格横排还差 '+(-free/10)+' cm，已保留原位置。');return}
+let used=0
+group.forEach((b,i)=>{
+b.x=(used+Math.round(free*(i+1)/(group.length+1)))/10
+used+=Math.round(b.w*10)
+})
+}
+}
+let issue=boxIssue(28,{...rack,boxes:target})
+if(issue){drawRack(issue+'，已保留原位置。');return}
+rack.boxes=boxes
+drawRack()
+$('rackMsg').textContent='已横向均分 '+target.length+' 件 · '+$('rackMsg').textContent
+}
+$('spreadLayer').onclick=()=>spreadBoxes(false)
+$('spreadRack').onclick=()=>spreadBoxes(true)
+function park(i){
+rack.boxes[i].parked=true
+chosen=rack.boxes.findIndex(b=>!b.parked&&b.row===layer)
+drawRack()
+}
+function rackMove(i,slot,x,y,z){
+let b=rack.boxes[i]
+let maxDepth=floorSlot(rack,slot.row)?5000:cm(rack.depth+overLimit(rack,slot.row))
+if(b.w>slot.w+1e-6||b.h>maxDepth||b.height>slot.height+1e-6)return false
+// 57 cm 宽的格子放 20 cm 箱子，向右最多 37 cm。向下取整避免四舍五入后穿过侧板。
+let limit=(v,max)=>Math.min(cm(Math.max(0,v)),Math.floor(max*10+1e-6)/10)
+let next={...b,parked:false,row:slot.row,col:slot.col,x:limit(x,slot.w-b.w),y:limit(y,maxDepth-b.h),z:limit(z,slot.height-b.height)}
+let others=rack.boxes.filter((v,j)=>i!==j&&!v.parked&&v.row===slot.row&&v.col===slot.col)
+if(boxIssue(28,{...rack,boxes:[...others,next]}))return false
+rack.boxes[i]=next;chosen=i;layer=slot.row
+return true
+}
+$('parkRows').onclick=e=>{
+if(e.target.dataset.put==null)return
+let i=+e.target.dataset.put
+for(let s of slots(rack,layer)){
+let others=rack.boxes.filter(b=>!b.parked&&b.row===layer&&b.col===s.col)
+for(let y of [0,...others.map(b=>b.y+b.h)])for(let x of [0,...others.map(b=>b.x+b.w)]){
+if(rackMove(i,s,x,y,0)){drawRack();return}
+}
+}
+drawRack('本层没有合适的空位，请换层或拖到指定位置。')
+}
+$('rackArrange').onclick=()=>{
+rack=refreshDesign('rack')
+if(!rack)return
+chosen=rack.boxes.findIndex(b=>!b.parked)
+layer=clamp(rack.boxes[chosen]?.row||1,rack.rows)||1
+$('rackLayer').replaceChildren(...Array.from({length:rack.rows},(_,i)=>new Option('第 '+(i+1)+' 层',i+1)))
+$('rackDialog').showModal();drawRack()
+}
+$('rackLayer').onchange=e=>{layer=+e.target.value;chosen=rack.boxes.findIndex(b=>!b.parked&&b.row===layer);drawRack()}
+$('rackPick').onchange=e=>{chosen=+e.target.value;let b=rack.boxes[chosen];if(!b.parked&&b.row<=rack.rows)layer=b.row;drawRack()}
+$('rackColor').oninput=e=>{if(rack.boxes[chosen]){rack.boxes[chosen].color=e.target.value;drawRack()}}
+$('parkBox').onclick=()=>park(chosen)
+$('rackCancel').onclick=()=>$('rackDialog').close()
+$('rackDone').onclick=()=>{
+$('boxRows').replaceChildren()
+rack.boxes.forEach(b=>appendBox(b))
+$('rackDialog').close();refreshDesign()
+}
+function rackPoint(svg,e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+$('rackDialog').onpointerdown=e=>{
+let node=e.target.closest('[data-box]')
+if(!node||rackDrag||e.button!==0)return
+let i=+node.dataset.box,svg=node.ownerSVGElement,b=rack.boxes[i]
+let point=svg?rackPoint(node,e):{x:b.w/2,y:b.height/2}
+rackDrag={i,svg,point,id:e.pointerId,x:e.clientX,y:e.clientY}
+$('rackDialog').setPointerCapture(e.pointerId)
+}
+$('rackDialog').onpointermove=e=>{
+let d=rackDrag
+if(!d||d.id!==e.pointerId||Math.hypot(e.clientX-d.x,e.clientY-d.y)<3)return
+let ghost=$('rackGhost')
+ghost.hidden=false;ghost.textContent=rack.boxes[d.i].title||'占位'
+ghost.style.left=e.clientX+8+'px';ghost.style.top=e.clientY+10+'px'
+}
+$('rackDialog').onlostpointercapture=()=>{rackDrag=null;$('rackGhost').hidden=true}
+$('rackDialog').onpointerup=e=>{
+let d=rackDrag
+if(!d||d.id!==e.pointerId)return
+let b=rack.boxes[d.i],target=document.elementFromPoint(e.clientX,e.clientY)
+if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<3){
+chosen=d.i;if(!b.parked)layer=b.row;drawRack();return
+}
+if(target?.closest('#parking')){park(d.i);return}
+let svg=target?.closest('#rackViews svg')
+if(!svg)return
+let pt=rackPoint(svg,e),top=svg.id==='rackTop',all=svg.id==='rackAll'
+let row=layer
+if(all){
+row=Array.from({length:rack.rows},(_,i)=>i+1).reverse().find(n=>rack.total-pt.y>=shelfFloor(rack,n))||1
+}
+let slot=slots(rack,row).find(s=>pt.x>=s.x&&pt.x<=s.x+s.w)
+if(!slot){drawRack('请拖到格子内部，避开立柱和隔板。');return}
+let sameView=d.svg===svg,sameLayer=!b.parked&&b.row===row
+let x=pt.x-(sameView?d.point.x:b.w/2)-slot.x
+let y=top?pt.y-(sameView?d.point.y:b.h/2):b.y
+let z=sameLayer?b.z:0
+if(!top&&sameLayer)z=(all?rack.total-slot.floor:slot.height)-pt.y-b.height+(sameView?d.point.y:b.height/2)
+drawRack(rackMove(d.i,slot,x,y,z)?'':'目标空间不足或已有物品，已保留原位置。')
+}
+
+// 图纸使用当前已校验的正视、俯视预览。总宽含两根立柱，架深和含箱子伸出的占地深度分别显示。
+function rackDrawing(p){
+let rows=Array.from({length:p.rows},(_,i)=>slots(p,p.rows-i))
+let height=540+32*rows.length+32*p.boxes.length
+let svg='<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="'+height+'" font-family="system-ui,sans-serif" fill="#233c33"><rect width="100%" height="100%" fill="white"/>'
+function label(x,y,text,size=16){svg+='<text x="'+x+'" y="'+y+'" font-size="'+size+'">'+escapeName(String(text))+'</text>'}
+label(40,45,p.metal?'铝型材架 · '+profiles[p.metal.id][1]+' · 空间草图，未校核承重及抗倾覆':'储物架设计 · 尺寸单位 cm',24)
+label(40,80,'总宽 '+p.width+'  ×  架深 '+p.depth+'  ×  总高 '+p.total+'　｜　单侧柱宽 '+postWidth(p)+(p.metal?'　梁板合计 ':'　板厚 ')+p.board+'　占地进深 '+rackDepth(p))
+$('designPreview').querySelectorAll('svg').forEach((v,i)=>{
+let x=40+i*530
+label(x,118,i?'俯视图':'正视图')
+svg+='<svg x="'+x+'" y="128" width="480" height="260" viewBox="'+v.getAttribute('viewBox')+'">'+v.innerHTML+'</svg>'
+})
+function line(y,values){
+svg+=rect(40,y-22,1020,29,2,'#f0f6f3','none')
+values.forEach((v,i)=>label([52,360,540,708,890][i],y,v,15))
+}
+line(425,['层位','格数','每格净宽','净高','底面高度'])
+let y=457
+for(let cells of rows){
+let a=cells[0]
+line(y,['第 '+a.row+' 层'+(floorSlot(p,a.row)?' · 落地留空':''),cells.length,cm(a.w),a.height,a.floor]);y+=32
+}
+line(y+16,['物品','所在层 / 格','宽 × 深 × 高','右 / 前 / 上偏移','伸出长度'])
+for(let b of p.boxes){
+y+=32
+line(y+16,[b.title||'占位方块',b.parked?'临时存放':b.row+' / '+b.col,[b.w,b.h,b.height].join(' × '),b.parked?'—':[b.x,b.y,b.z].join(' / '),b.parked?'—':overhang(p,b)])
+}
+return svg+'</svg>'
+}
+function exportShelf(drawing){
+let f=refreshDesign()
+if(!f||f.k!==28)return
+let p=f.spec
+let content=drawing?rackDrawing(p):JSON.stringify({format:'fangcun-rack-v1',spec:p},null,2)
+let a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([content],{type:drawing?'image/svg+xml':'application/json'}))
+a.download='储物架-'+[p.width,p.depth,p.total].join('x')+(drawing?'.svg':'.json')
+a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('rackJson').onclick=()=>exportShelf(false)
+$('rackSvg').onclick=()=>exportShelf(true)
+$('loadShelf').onclick=()=>$('shelfFile').click()
+$('shelfFile').onchange=async e=>{
+let file=e.target.files[0]
+e.target.value=''
+if(!file)return
+try{
+let {format,spec}=JSON.parse(await file.text())
+if(format!=='fangcun-rack-v1'||!Array.isArray(spec?.boxes)||!validDesign(28,spec)||boxIssue(28,spec))throw Error()
+if(!studio.open||designing!==28)return
+if(!confirm('导入将替换当前储物架表单。'+(editing?'点击「更新设计」后才会修改房间中的储物架。':'如需保留当前草稿，请先导出。')))return
+openStudio(28,editing,spec)
+}catch{$('studioStatus').textContent='导入失败，请选择有效的储物架 JSON 文件。'}
+}
+
+// 嘉立创 FA 公开目录的本色型材参考米价，仅用于估价。切换规格会更新截面与单价。
+const profiles=[
+[2,'TXCJ-H6-2020',15.14,20837],
+[3,'TXCK-H6-J3030',23.75,20838],
+[4,'TXCL-H6-J4040',38.46,20839]]
+let aluminum=false
+$('alProfile').replaceChildren(...profiles.map(([s],i)=>new Option(s*10+' × '+s*10+' mm',i)))
+$('alProfile').oninput=()=>{$('alRate').value=profiles[+$('alProfile').value][2];$('price_angle').value='';$('price_loss').value=''}
+$('alEven').onclick=()=>{$('alRows').querySelectorAll('[data-top]').forEach(el=>el.value='');refreshDesign()}
+
+// 价格为嘉立创 FA 公开目录参考值，型号顺序与 profiles 一致。null 表示待询价，0 表示明确免收。
+const brackets=[['TPDB-206-2020-ZP',1.60],['TPEA-308-3030-ZP',2.51],['TPFE-408-4040-ZP-OB',2.79]]
+const feeItems=[
+['loss','型材额外损耗','米'],['cut','直切','刀'],['mitre','45° 斜切','个',.9],
+['through','通孔','孔',.9],['tap','端面攻丝','孔',.9],['sink','沉头孔','孔',1.2],['blind','盲孔','孔',1.2],
+['angle','角码组合件','套'],['bolt','梁端螺钉','套'],['nuts','额外螺栓螺母','套'],
+['sheet','层板材料','㎡'],['edge','层板切割封边','块'],['panelHole','层板开孔','孔'],['fix','层板固定件','套'],
+['feet','底脚','个'],['caps','立柱端盖','个'],['brace','斜撑及连接件','批'],['base','防倾覆底座或固定件','批'],
+['process','其他加工及表面处理','批'],['tools','工具与耗材','批'],['pack','包装','单'],['freight','运输及超长附加费','单'],['work','装配人工','次'],['tax','额外税费','单'],['other','其他费用','批']]
+const feeModes={angle:'角码连接',through:'通孔＋端面攻丝',sink:'沉头孔＋端面攻丝',manual:'自定义数量'}
+// 仅用于 3030 询价比较。螺钉按孔型区分，普通通孔不能套用扳手孔螺钉价格。
+const candidateParts={
+caps:['TPFA-308-3030-ZP',3.70,'https://xc.jlcfa.com/profile-accessory-list?category=2&fittingsType=19'],
+fix:['TPEV-308-A-20',.327832,'https://xc.jlcfa.com/profile-accessory-list?category=3&fittingsType=17'],
+feet:['DABF-D50-M8-L50（未税）',8.96,'https://www.jlcfa.com/catalog/D/D16'],
+bolt:['EDLA-S1-M8-L40（沉头孔）',.645972,'https://xc.jlcfa.com/profile-accessory-list?category=7']}
+function initFees(saved){
+$('useParts').value=saved?.parts??0
+$('joinMode').value=saved?.mode??'angle'
+$('feeRows').innerHTML=feeItems.map(([id,label,unit])=>'<tr><td>'+label+' / '+unit+'</td><td><input type="number" min="0" max="100000" step="'+(['loss','sheet'].includes(id)?'.0001':'1')+'" id="qty_'+id+'" aria-label="'+label+'数量"></td><td><input id="price_'+id+'" aria-label="'+label+'单价" type="number" min="0" step=".000001" max="100000"></td><td id="cost_'+id+'"></td></tr>').join('')
+for(let [id] of feeItems)for(let key of ['qty_'+id,'price_'+id])$(key).value=saved?.[key]??''
+}
+function feeValues(){
+let values={mode:$('joinMode').value,parts:+$('useParts').value}
+for(let input of $('feeRows').querySelectorAll('input'))if(input.value!=='')values[input.id]=input.valueAsNumber
+return values
+}
+function validFees(values){
+if(values===undefined)return true
+return values&&Object.hasOwn(feeModes,values.mode)&&Object.entries(values).every(([key,n])=>key==='mode'||key==='parts'&&[0,1].includes(n)||Number.isFinite(n)&&n>=0&&n<=100000&&feeItems.some(([id])=>key==='qty_'+id||key==='price_'+id))
+}
+$('joinMode').oninput=()=>{
+for(let id of ['angle','bolt','through','sink','tap'])$('qty_'+id).value=''
+}
+function calculateFees(p,meters){
+let {id,rate,fees}=p.metal,mode=fees.mode,ends=p.rows*8,drill=mode==='through'||mode==='sink'
+let quantities={loss:0,cut:4+4*p.rows,angle:mode==='angle'?ends:0,bolt:drill?ends:0,tap:drill?ends:0,
+through:mode==='through'?ends:0,sink:mode==='sink'?ends:0,sheet:Math.round((p.width-2*p.post)*p.depth*p.rows)/10000,
+edge:p.rows,fix:p.rows*4,feet:4,caps:4,brace:1,base:1,pack:1,freight:1,work:1,tax:1}
+let prices={loss:rate,angle:brackets[id][1]}
+$('refMode').hidden=id!==1
+let candidates=Object.entries(candidateParts).filter(([key])=>id===1&&(key!=='bolt'||mode==='sink'))
+$('refList').innerHTML=id===1?'<small>候选件未核对安装适配及承重，手填价优先。脚杯另需核对攻丝、底座及税费。</small>'+candidates.map(([key,[sku,value,url]])=>'<div><a target="_blank" rel="noopener" href="'+url+'">'+sku+'</a> ¥'+value+'</div>').join(''):''
+if(fees.parts)for(let [key,[sku,value]] of candidates)prices[key]=value
+let pending=[],total=0,processing=0,lines=[]
+function charge(label,unit,count,price,source){
+let cents=count===0?0:price==null?null:Math.round((count*price+1e-8)*100)
+if(cents===null)pending.push(label)
+else total+=cents
+let amount=cents===null?'待询价':(cents/100).toFixed(2)
+lines.push([label,unit,count,price??'未填',amount,source])
+return amount
+}
+charge('型材净料','米',meters,rate,profiles[id][1])
+for(let [key,label,unit,ref] of feeItems){
+let qty=$('qty_'+key),price=$('price_'+key)
+let automatic=quantities[key]??0,reference=prices[key]??ref
+qty.placeholder=automatic;price.placeholder=reference??'待询'
+let amount=charge(label,unit,fees[qty.id]??automatic,fees[price.id]??reference,(fees[qty.id]===undefined?'自动':'手填')+'数量 / '+(fees[price.id]!==undefined?'手填价':reference==null?'待定':candidateParts[key]?'候选 '+candidateParts[key][0]:'参考价'))
+$('cost_'+key).textContent=amount
+if(['through','sink','tap','blind'].includes(key)&&amount!=='待询价')processing+=Math.round(Number(amount)*100)
+}
+let summary=pending.length?'已计小计':'整架估算总额'
+$('feeTotal').textContent=summary+' ¥'+(total/100).toFixed(2)+' · 其中型材开孔及攻丝 ¥'+(processing/100).toFixed(2)
+$('feeMissing').textContent=pending.length?'还需报价（'+pending.length+' 项）'+pending.join('、'):'已计入所有启用的费用项。'
+$('feeModel').textContent='角码参考 '+brackets[id][0]+'。按 '+ends+' 个梁端估算，每端 1 套角码，或 1 孔、1 次攻丝和 1 套螺钉。自定义模式需手填连接数量。'
+return [['连接估算',feeModes[mode]],['费用项目','单位','数量','单价 元','金额 元','计价依据'],...lines,[summary,(total/100).toFixed(2)],['其中型材开孔及攻丝',(processing/100).toFixed(2)],['待询价',pending.join('、')||'无'],['角码参考',brackets[id][0]],...candidates.map(([key,[sku,value,url]])=>['候选件参考',sku,value,url]),['加工费来源','https://xc.jlcfa.com/infocenter/11371/65533/detail.html']]
+}
+
+function setupMetal(p){
+$('alPanel').hidden=$('alPanel').disabled=!aluminum
+$('alRows').replaceChildren()
+if(!aluminum)return
+let m=p.metal
+initFees(m?.fees)
+$('alProfile').value=m?.id??1
+$('alRate').value=m?.rate??profiles[1][2]
+$('alSheet').value=m?.sheet??1
+for(let name of ['cols','board']){
+let input=$('settings').querySelector('[name='+name+']')
+input.parentElement.hidden=input.disabled=true
+}
+}
+function readMetal(p){
+let id=+$('alProfile').value,sheet=$('alSheet').valueAsNumber,rate=$('alRate').valueAsNumber
+let [post,sku,price,link]=profiles[id]
+Object.assign(p,{openBottom:true,cols:1,post,board:post+sheet})
+$('alProduct').innerHTML='<a target="_blank" rel="noopener" href="https://xc.jlcfa.com/profile-accessory-list?category=1&profileSerialAttrValueId='+link+'">嘉立创 FA · '+sku+'</a>　目录参考 ¥'+price+'/米，实际以报价为准。'
+let rows=$('alRows')
+if(!Number.isInteger(p.rows)||p.rows<1||p.rows>12){rows.replaceChildren();return}
+while(rows.children.length>p.rows)rows.lastChild.remove()
+while(rows.children.length<p.rows){
+let i=rows.children.length
+let row=document.createElement('div')
+row.innerHTML='<label>'+(i+1)+' 层顶面<input type="number" min="1" max="400" step=".1" data-top></label><small></small><label>'+(i?'层载':'落地箱')+' kg<input type="number" min="0" step="any" placeholder="待测" data-load></label>'
+rows.append(row)
+}
+p.levels=[]
+let last=0,loads=[],tops=[]
+for(let [i,row] of [...rows.children].entries()){
+let [input,load]=row.querySelectorAll('input')
+let top=i===p.rows-1
+input.readOnly=top
+if(top||input.dataset.last==='true')input.value=''
+input.dataset.last=String(top)
+if(!input.value&&input!==document.activeElement&&Number.isFinite(p.total))input.value=cm(p.total*(i+1)/p.rows)
+let current=input.valueAsNumber
+tops.push(current);loads.push(load.value===''?null:load.valueAsNumber)
+let net=cm(current-last-p.board)
+p.levels.push(net);last=current
+row.querySelector('small').textContent=Number.isFinite(net)?'净高 '+net+' cm':'待填写'
+}
+p.metal={id,sheet,rate,loads,tops,fees:feeValues()}
+}
+function metalValid(p){
+let m=p.metal
+return !!m&&validFees(m.fees)&&Number.isInteger(m.id)&&profiles[m.id]?.[0]===p.post&&p.cols===1&&p.openBottom===true&&Number.isInteger(m.sheet)&&m.sheet>=1&&m.sheet<=3&&p.board===p.post+m.sheet&&p.depth>2*p.post&&
+Number.isFinite(m.rate)&&m.rate>=0&&m.rate<=10000&&Array.isArray(m.loads)&&m.loads.length===p.rows&&m.loads.every(n=>n===null||Number.isFinite(n)&&n>=0)&&Array.isArray(m.tops)&&m.tops.length===p.rows&&Array.isArray(p.levels)&&m.tops.every((n,i)=>Number.isFinite(n)&&n===shelfFloor(p,i+2))
+}
+// 四角通长立柱，四边横梁在柱间平接。例 650×400 mm 外框配 30 mm 柱，横梁长 590 和 340 mm。
+function materialRows(p,size=p.post){
+return [['立柱',Math.round(p.total*10),4],['前后梁',(p.width-2*size)*10,2*p.rows],['左右梁',(p.depth-2*size)*10,2*p.rows]]
+}
+function metalBill(p){
+let {id,rate,loads,sheet,tops}=p.metal
+let sum=s=>materialRows(p,s).reduce((v,[,mm,n])=>v+mm*n,0)/1000
+let board=(p.width-2*p.post)*10+' × '+p.depth*10+' × '+sheet*10
+let partial=loads.slice(1).reduce((v,n)=>v+(n??0),0)
+let loadLabel='已填架上物品 '+cm(partial)+' kg，另有 '+loads.slice(1).filter(n=>n===null).length+' 层待测。落地箱不计入架载或配重。'
+let rows=materialRows(p)
+let cost=(sum(p.post)*rate).toFixed(2)
+$('alBill').innerHTML='<b>型材 '+sum(p.post).toFixed(2)+' m · 约 ¥'+cost+'</b><p>'+rows.map(([label,len,n])=>label+' '+len+' mm × '+n+' 根').join('　')+'<br>层板 '+board+' mm × '+p.rows+' 块，梁端连接点 '+8*p.rows+' 处。</p><small>按梁柱平接、层板铺在前后梁上估算。其他费用见下方明细。</small><p>'+loadLabel+'</p><b>相同外廓下的型材费用对比</b><p>'+profiles.map(([s,sku,price],i)=>{
+let min=Math.min(...p.levels)+p.post-s
+return sku+' · 净宽 '+(p.width-2*s)+' cm · '+(min<1||p.depth<=2*s||p.width<=2*s?'空间不足':'¥'+(sum(s)*(id===i?rate:price)).toFixed(2))
+}).join('<br>')+'</p><small>仅比较几何和米价，未验证任何规格的承载能力。货物前伸需另核对重心和稳定性。</small>'
+let charges=calculateFees(p,sum(p.post))
+$('alCsv').onclick=()=>{
+let lines=[['估算草案','未校核承重和抗倾覆，不可直接下料'],['型号',profiles[id][1],'元/米',rate],['构件','单长 mm','数量'],...rows,['层板 mm',board,p.rows],['梁端连接点',8*p.rows],['型材合计 m',sum(p.post)],['仅型材费用 元',cost],['层位','上表面距地 cm','下方净高 cm','本格物品 kg'],...tops.map((v,i)=>[i+1,v,p.levels[i],loads[i]??'待测']),[loadLabel],...charges]
+let a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+a.download='铝型材估算-'+profiles[id][1]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+}
+
+function openStudio(k,edit=false,imported){
+aluminum=k===35||k===28&&!!(imported??(edit?cur().spec:null))?.metal
+if(aluminum)k=28
+let tab=aluminum?35:k
+$('rackFiles').hidden=$('rackArrange').hidden=k!==28
+designing=k;editing=edit
+// 旧版本只有房间存档，首次打开沿用当前选中或最后放入的同类物件。编辑现有物件始终以该物件为准。
+let match=f=>f?.k===k&&!!f.spec?.metal===aluminum
+let existing=match(cur())?cur():F.findLast(match)
+let spec=imported??(edit?cur().spec:designs[tab]??existing?.spec??(aluminum?{width:65,depth:40,total:220,rows:6,cols:1,board:4,openBottom:true,metal:{id:1,rate:23.75,sheet:1,tops:[56,95,133,166,193,220]}}:{}))
+$('exitDesign').textContent=edit?'取消':'关闭'
+$('studioStatus').textContent=edit?'更新后生效':''
+positions=structuredClone(spec.positions||{})
+arms=structuredClone(spec.arms||{});screenAngles=structuredClone(spec.screenAngles||{})
+$('arrangeUnder').hidden=$('arrange').hidden=$('arrangeTip').hidden=k!==27
+$('sTabs').hidden=edit
+$('sTitle').textContent=edit?'编辑'+nameOf(cur()):'特殊设计'
+$('applyDesign').textContent=edit?'更新设计':'放入房间'
+for(let b of $('sTabs').children)b.classList.toggle('active',+b.dataset.type===tab)
+$('settings').innerHTML=fields[k].map(([key,label,def,min,max])=>'<label>'+label+'<input name="'+key+'" type="number" required min="'+min+'" max="'+max+'" value="' +def+'"></label>').join('')
+for(let field of $('settings').querySelectorAll('input')){
+if(Object.hasOwn(spec,field.name))field.value=spec[field.name]??''
+}
+syncOptions(k,spec)
+setupMetal(spec)
+$('rackOptions').hidden=k!==28||aluminum
+if(aluminum){
+let p={rows:spec.rows,total:spec.total}
+readMetal(p)
+for(let [i,row] of [...$('alRows').children].entries()){
+row.querySelector('[data-top]').value=spec.metal?.tops?.[i]??''
+row.querySelector('[data-load]').value=spec.metal?.loads?.[i]??''
+}
+}
+$('boxRows').replaceChildren()
+$('pegAdd').hidden=$('cabAdd').hidden=k!==27
+$('origin').textContent=k===27?'偏移从机位左后角算起，桌面从台面量高。左右柜默认离侧边 10 cm。':'从所选格的左后下角量起，层号从下往上。'
+if(Array.isArray(spec.boxes))for(let b of spec.boxes)if(b&&typeof b==='object')appendBox(b)
+if(!studio.open)studio.showModal()
+refreshDesign()
+}
+function refreshDesign(forDesk=false){
+$('arrangeUnder').disabled=$('arrange').disabled=true
+let k=designing,p=Object.fromEntries([...$('settings').querySelectorAll('input')].map(el=>[el.name,el.valueAsNumber]))
+let game=k===27
+if(game){
+for(let id of Object.keys(pcDefaults))p[id]=$(id).type==='number'?$(id).valueAsNumber:$(id).value
+for(let button of $('mountChoices').querySelectorAll('button'))button.setAttribute('aria-pressed',button.dataset.mount===p.mountType)
+$('armTip').hidden=$('armFields').hidden=p.mountType!=='arm'
+for(let id of ['lift','reach']){
+$(id).disabled=$('armFields').hidden
+if($(id).disabled)p[id]=pcDefaults[id]
+}
+$('accent').disabled=p.lighting!=='solid'
+}else if(aluminum){
+readMetal(p)
+$('alBill').replaceChildren();$('alCsv').disabled=true;$('feeTotal').textContent='';$('feeMissing').textContent=''
+}else{
+if($('postWidth').value!=='')p.post=$('postWidth').valueAsNumber
+p.openBottom=$('openBottom').value==='open'
+let custom=$('levelMode').value==='custom',total=$('settings').querySelector('[name=total]')
+total.readOnly=custom;total.step='0.1'
+if(custom){
+levelInputs(p)
+p.levels=[...$('levels').querySelectorAll('input')].map(el=>el.valueAsNumber)
+let sum=shelfTotal(p)
+if(Number.isFinite(sum))total.value=p.total=sum
+}else{
+$('levels').replaceChildren()
+total.step='1'
+if(total.dataset.auto==='yes')total.value=p.total=Math.round(p.total)
+}
+total.dataset.auto=custom?'yes':'no'
+}
+p.boxes=[...$('boxRows').children].map(readBox)
+if(!game)p.boxes.forEach((b,i)=>{
+let row=$('boxRows').children[i]
+let tip=row.querySelector('.overhang')
+if(!tip){tip=document.createElement('small');tip.className='overhang';row.append(tip)}
+let n=overhang(p,b)
+tip.textContent=b.parked?'':floorSlot(p,b.row)?'落地留空 · 不限架深 · 向前伸出 '+n+' cm':n>0?'向前伸出 '+n+' cm · 上限 '+overLimit(p,b.row)+' cm':''
+tip.style.color=n>overLimit(p,b.row)?'#ae3525':'#99530c'
+})
+if(game){p.positions=positions;p.arms=arms;p.screenAngles=screenAngles}
+saveStudio(game?{...p,lift:$('lift').valueAsNumber,reach:$('reach').valueAsNumber}:p)
+let ok=validDesign(k,p)&&(!aluminum||!$('feesPanel').querySelector(':invalid'))
+$('rackJson').disabled=$('rackSvg').disabled=true
+$('rackArrange').disabled=!ok||!!$('boxRows').querySelector(':invalid')
+if(forDesk==='rack'&&ok)return p
+$('applyDesign').disabled=!ok
+$('designNote').style.color=ok?'#126854':'#aa3821'
+if(!ok){
+$('designPreview').innerHTML=''
+if(aluminum){$('designNote').textContent=$('feesPanel').querySelector(':invalid')?'请检查费用表中数量和单价，单价最多六位小数。':'请检查外廓和层板标高。各层净高至少 1 cm，层板高差须扣除横梁与板厚。';return}
+let invalid=$('designForm').querySelector(':invalid')
+$('designNote').textContent=invalid?'请检查输入范围 '+invalid.min+' ～ '+invalid.max+(invalid.step==='0.1'?'，支持一位小数':'，请输入整数'):game?pcError(p)||'请检查设备参数。':p.total>400||p.total<20?'含板材总高应为 20 ～ 400 cm，请调整各层净高。':'立柱或板材占用超过可用空间，请检查柱宽、分格和板厚。'
+return
+}
+
+if(game){
+$('arrange').disabled=!!$('boxRows').querySelector(':invalid')
+$('arrangeUnder').disabled=$('arrange').disabled||!p.boxes.some(b=>!aboveDesk(b)&&b.seat<=p.seats)
+if(forDesk===true)return p
+}
+let issue=(game&&deskError(p))||boxIssue(k,p)
+if(issue){$('applyDesign').disabled=true;$('designNote').style.color='#aa3821';$('designNote').textContent=issue;$('designPreview').replaceChildren();return}
+if(!game)$('rackJson').disabled=$('rackSvg').disabled=false
+if(aluminum){metalBill(p);$('alCsv').disabled=false}
+let [w,h,height]=dimensions(k,p)
+let f={...item(k,0,0),w,h,height,spec:p}
+let note=game?p.seats+' 个机位 · '+p.seats*p.screens+' 块屏幕 · 每位含主机及 70 cm 电竞椅，椅后余 '+(p.space-70)+' cm。':
+(p.openBottom?1+(p.rows-1)*p.cols:p.rows*p.cols)+' 格 · 单格净宽 '+cm(cellWidth(p))+' cm，'+(p.levels?'自下而上净高 '+p.levels.join(' / '):'净高 '+cm(shelfNet(p)))+' cm，架深 '+p.depth+' cm。'
+if(!game&&p.boxes.some(b=>b.parked))note+=' 暂存 '+p.boxes.filter(b=>b.parked).length+' 件。'
+if(!game)note+=' 总宽 '+w+' cm 已含左右立柱各 '+postWidth(p)+' cm。'
+if(!game&&h>p.depth){
+for(let b of p.boxes)if(!b.parked&&overhang(p,b)>0)note+=' '+extensionText(p,b)+'。'
+note+=' 实际占地深 '+h+' cm。'
+}
+if(aluminum)note+=' 每层横梁加板厚 '+p.board+' cm。'
+if(!game&&p.openBottom)note+=' 底层整宽净宽 '+cm(p.width-2*postWidth(p))+' cm，净高 '+(p.levels?p.levels[0]:cm(shelfNet(p)))+' cm，箱子直接落地。'
+if(game)for(let b of p.boxes)if(isPeg(b))note+=' 机位 '+b.seat+' 洞洞板底边距地 '+cm(p.rise+b.z+(editing?cur().z:0))+' cm。'
+if(game&&rearDepth(p))note+=' 桌后至少预留 '+rearDepth(p)+' cm（已计入总进深）。'
+if(game)note+=(p.mountType==='arm'?'独立悬臂':'桌面底座')+' · 屏底距地 '+(p.rise+(p.mountType==='arm'?p.lift:12)+(editing?cur().z:0))+' cm。'
+$('designNote').textContent=note+' 整体 '+[w,h,height].join(' × ')+' cm。'+(height+(editing?cur().z:0)>ceiling?'超出当前层高。':'')
+// 正视预览直接投影三维模型，按前后顺序绘制。例如 120 cm 宽两格扣除三块 2 cm 板后每格净宽 57 cm。
+let faces=[]
+model(f,(x,y,z,u,v,t,color)=>faces.push([v,rect(x,height-t,u-x,t-z,0,'#'+color.toString(16).padStart(6,'0'),'none')]))
+if(!game)for(let b of accessories(k,p))if(b.title){
+let font=Math.min(b.height*.55,b.w/(b.title.length+1),6)
+faces.push([h+1,'<text text-anchor="middle" dominant-baseline="central" x="'+(b.x+b.w/2)+'" y="'+(height-b.z-b.height/2)+'" font-size="'+font+'" fill="'+boxInk(b)+'">'+escapeName(b.title)+'</text>'])
+}
+$('designPreview').innerHTML='<div>正视图<svg viewBox="-4 -4 '+(w+8)+' '+(height+8)+'">'+faces.sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join('')+'</svg></div><div>俯视图<svg viewBox="-4 -4 '+(w+8)+' '+(h+8)+'">'+art(k,w,h,f)+'</svg></div>'
+return f
+}
+$('special').onclick=()=>openStudio(designs.last)
+$('editDesign').onclick=()=>openStudio(cur().k,true)
+$('sTabs').onclick=e=>{if(e.target.dataset.type)openStudio(+e.target.dataset.type)}
+$('exitDesign').onclick=()=>studio.close()
+$('mountChoices').onclick=e=>{
+let type=e.target.dataset.mount
+if(!type||type===$('mountType').value)return
+$('mountType').value=type
+$('mountType').dispatchEvent(new Event('input',{bubbles:true}))
+}
+$('designForm').oninput=e=>{
+// 改变屏数或机箱左右布局后旧坐标可能越界，恢复自动排列；配色、灯效和高度修改保留手动位置。
+if(['seats','screens','monitor','width','desk','mountType','reach','towerSide','caseW','caseD'].includes(e.target.name||e.target.id)){positions={};arms={};screenAngles={}}
+refreshDesign()
+}
+$('designForm').onsubmit=e=>{
+e.preventDefault()
+let f=refreshDesign()
+if(!f)return
+studio.close()
+if(editing){
+remember()
+// 增减桌后板时尽量保持原桌面不动，只有靠墙空间不足时才挪动整组。
+let old=cur()
+if(old.k===28){
+let delta=cm(f.h-old.h)
+if(old.a===180)old.y-=delta
+if(old.a===90)old.x-=delta
+}
+if(old.k===27){
+let delta=cm(rearDepth(f.spec)-rearDepth(old.spec))
+if(old.a===0)old.y-=delta
+if(old.a===270)old.x-=delta
+}
+Object.assign(old,{w:f.w,h:f.h,height:f.height,spec:f.spec});contain(old);render()
+}else add(f)
+}
+
+// 家具编号沿用旧方案，分类仅影响查找和添加。例如“收纳柜架 + 柜”只筛选柜架中的名称。
+const categories={
+'桌椅沙发':[0,1,4,5,8,9,10,24],
+'床与收纳':[2,3,6,18,19,20,25,26,30,33],
+'电器与设备':[13,16,17,23,31,34],
+'门窗墙面':[11,12,14,15,21,22,32],
+'绿植与占位':[7,29],
+'特殊设计':[27,28]
+}
+const libraryOrder=[34,33,32,29,30,25,26,21,22,23,31,24,10,11,12,13,14,15,16,17,18,19,20,0,1,2,3,4,5,6,7,8,9,27,28]
+let libraryQuery='',libraryCategory='全部'
+function filterLibrary(){
+let found=libraryOrder.filter(k=>(libraryCategory==='全部'||categories[libraryCategory].includes(k))&&(catalogue[k][0]+(k===19?' 五屉柜 五斗柜':'' )).toLocaleLowerCase().includes(libraryQuery.trim().toLocaleLowerCase()))
+$('catalog').innerHTML=found.length?found.map(k=>{
+let [name,w,h]=catalogue[k]
+return '<button data-k="'+k+'">'+(k===27||k===28?'':thumb(k))+name+'<small>'+(k===27||k===28?'打开设计工具':w+' × '+h+' × '+heights[k]+' cm')+'</small></button>'
+}).join(''):'<div id="noFurniture">没有匹配的家具，请更换关键词或分类。</div>'
+let previous=$('kind').value
+$('kind').replaceChildren(...found.map(k=>new Option(catalogue[k][0],k)))
+if(found.includes(+previous))$('kind').value=previous
+$('addBtn').disabled=!found.length
+for(let suffix of ['', 'Compact']){
+$('search'+suffix).value=libraryQuery
+$('category'+suffix).value=libraryCategory
+$('found'+suffix).textContent='找到 '+found.length+' 项'
+}
+}
+for(let suffix of ['', 'Compact']){
+$('category'+suffix).replaceChildren(...['全部',...Object.keys(categories)].map(v=>new Option(v,v)))
+$('search'+suffix).oninput=e=>{libraryQuery=e.target.value;filterLibrary()}
+$('category'+suffix).onchange=e=>{libraryCategory=e.target.value;filterLibrary()}
+}
+function addFromLibrary(k){if(k===27||k===28)openStudio(k);else add(item(k,0,0))}
+filterLibrary()
+$('catalog').onclick=e=>{let b=e.target.closest('button');if(b)addFromLibrary(+b.dataset.k)}
+$('addBtn').onclick=()=>{if(!$('addBtn').disabled)addFromLibrary(+$('kind').value)}
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){idx=+b.dataset.j;if(view==='elev'&&mounted(cur()))sideIndex=cur().wall;render()}}
+$('undo').onclick=()=>{if(stack.length){let previous=stack.pop();if(typeof previous==='object')return restore(previous);[W,H,F,idx,room,ceiling,marks,tile,hiddenPairs=[]]=JSON.parse(previous);marks??=[];tile??=0;render()}}
+$('clearAll').onclick=()=>{if(F.length){remember();F=[];hiddenPairs=[];idx=-1;render()}}
+$('rotate').onclick=()=>!mounted(cur())&&transform(f=>f.a=(f.a+90)%360)
+$('copy').onclick=()=>{
+let copy={...cur()}
+if(copy.k===29)copy.title=copyAlias(copy.title,F.map(nameOf))
+add(copy)
+}
+$('del').onclick=()=>{remember();removeItem(idx);idx=F.length-1;render()}
+$('swing').onchange=()=>{remember();cur().swing=$('swing').value;render()}
+$('wall').onchange=()=>{remember();attach(cur(),+$('wall').value,cur().offset);if(view==='elev')sideIndex=cur().wall;render()}
+for(let id of ['rw','rh','fw','fh','px','py','ceiling','height','z','depth','offset']){
+let el=$(id);el.type='number';if(['px','py','offset'].includes(id))el.step='0.1';el.min=['px','py','z','offset'].includes(id)?0:1;el.max=5000
+el.onchange=()=>{let v=el.valueAsNumber
+if(!el.validity.valid||!Number.isFinite(v)){render();$('note').textContent='请输入 '+el.min+'～5000 cm，步长 '+(el.step||1)+' cm';return}
+let f=cur()
+if(id==='ceiling'){remember();ceiling=v;render();return}
+if(f?.k===10&&['depth','fw','fh'].includes(id)&&
+(id==='depth'?v>=Math.min(f.w,f.h):v<=f.depth)){
+render();$('note').textContent='桌面进深必须小于两条边的总长';return
+}
+if(['height','z','depth','offset'].includes(id)){
+remember();f[id]=v;render()
+if(id==='offset'&&v!==f.offset)$('note').textContent='已移至墙段末端'
+return
+}
+if(id[0]==='p'){
+remember();cur()[id[1]]=v;contain(cur());render()
+if(cur()[id[1]]!==v)$('note').textContent='已移至房间边界'
+}else if(id[0]==='r'){remember();if(id==='rw')W=v;else H=v;F.forEach(contain);render()}
+else transform(f=>f[id[1]]=v)
+}
+el.onkeydown=e=>{if(e.key==='Enter')el.blur()}
+}
+for(let id of ['grid','snap'])$(id).onclick=()=>{$(id).classList.toggle('active');draw()}
+const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())
+// 鼠标投影到有限墙段，例如 L 形凹角外延不算墙。墙角附近保留 4 像素容差，避免横竖墙来回跳动。
+function moveWallItem(p,step){
+let f=cur(),walls=sides(),unit=1/board.getScreenCTM().a
+let best=Infinity,target=f.wall
+walls.forEach((s,i)=>{
+let dx=p.x-s.x,dy=p.y-s.y
+let distance=Math.hypot(dx-clamp(dx,s.vertical?0:s.len),dy-clamp(dy,s.vertical?s.len:0))
+let score=distance+(i===f.wall?0:4*unit)
+if(score<best){best=score;target=i}
+})
+let s=walls[target]
+if(s.len<f.w){
+drag.issue='第 '+(target+1)+' 段只有 '+s.len+' cm，放不下 '+f.w+' cm 的'+nameOf(f)
+drag.blocked=target
+draw();return
+}
+// 拖动物件时保留沿墙的抓取位置，换墙后以中心锚点对准指针；100 cm 宽、锚点距左端 170 cm，偏移即 120 cm。
+if(target!==f.wall)drag.grab=f.w/2
+let n=(s.vertical?p.y-s.y:p.x-s.x)-drag.grab
+attach(f,target,Math.round(n/step)*step)
+drag.issue=fits(f)?'':(f.k===12?'通行预留区':nameOf(f))+'越过墙体，松开将回到原位'
+drag.blocked=drag.issue?target:null
+$('wall').value=target;$('offset').value=f.offset
+$('offset').parentElement.firstChild.textContent=s.vertical?'距墙段上端 (cm)':'距墙段左端 (cm)'
+draw()
+}
+board.onpointerdown=e=>{
+if(e.button!==0||e.ctrlKey)return
+if(walkPicking){
+let p=point(e)
+walkPicking.push([cm(p.x),cm(p.y)])
+if(walkPicking.length===2){walkEnds=walkPicking;walkPicking=null;board.style.cursor=''}
+draw();return
+}
+if(erasing){
+let target=e.target.closest('[data-pair],[data-label],[data-mark]')
+if(!target)return
+remember()
+if(target.dataset.mark!=null)marks.splice(+target.dataset.mark,1)
+else hiddenPairs.push(target.dataset.pair||target.dataset.label)
+draw();return
+}
+if(measuring){
+let mark=e.target.closest('[data-mark]')
+if(mark){remember();marks.splice(+mark.dataset.mark,1);draw();return}
+let p=rulerPoint(e)
+if(!rulerStart){rulerStart=p;rulerHover=p}
+else if(p.x!==rulerStart.x||p.y!==rulerStart.y){
+remember();marks.push([rulerStart.x,rulerStart.y,p.x,p.y]);rulerStart=rulerHover=null
+}
+draw();return
+}
+let b=e.target.closest('[data-j]');if(!b||drag)return
+idx=+b.dataset.j;let p=point(e)
+drag={id:e.pointerId,x:p.x-cur().x,y:p.y-cur().y,s:snapshot()}
+if(mounted(cur())){
+let f=cur(),s=sides()[f.wall]
+drag.grab=b.id==='anchor'?f.w/2:(s.vertical?p.y-f.y:p.x-f.x)
+drag.start=p
+}
+board.setPointerCapture(e.pointerId);render()
+}
+board.onpointermove=e=>{
+if(measuring&&rulerStart){rulerHover=rulerPoint(e);draw();return}
+if(!drag||drag.id!==e.pointerId)return
+let p=point(e),step=$('snap').classList.contains('active')?5:1
+if(mounted(cur())){
+if(!drag.moved&&Math.hypot(p.x-drag.start.x,p.y-drag.start.y)*board.getScreenCTM().a<3)return
+drag.moved=true;moveWallItem(p,step);return
+}
+cur().x=Math.round((p.x-drag.x)/step)*step;cur().y=Math.round((p.y-drag.y)/step)*step;contain(cur());$('px').value=cur().x;$('py').value=cur().y;draw()
+}
+board.onpointercancel=e=>{if(drag?.id===e.pointerId&&mounted(cur()))drag.issue='已取消移动'}
+board.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId){let old=JSON.parse(drag.s)[2][idx]
+let issue=drag.issue,reject=issue||room&&fits(old)&&!fits(cur())
+if(reject)F[idx]=old
+else if(snapshot()!==drag.s)remember(drag.s)
+drag=null;render()
+if(reject){$('note').textContent=issue?issue.replace('松开将回到原位','已回到原位'):'家具越过墙体，已回到原位';if(issue)$('anchorInfo').textContent=$('note').textContent}}}
+$('save').onclick=()=>{
+if(view!=='plan'){
+let a=document.createElement('a');a.download='方寸-'+(view==='elev'?'墙面'+(sideIndex+1):'3D')+'.png'
+let out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height
+let c=out.getContext('2d');c.fillStyle='#f5f7f5';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0)
+a.href=out.toDataURL();a.click();return
+}
+draw(true);let svg=board.cloneNode(true);draw()
+svg.setAttribute('width',1200);svg.setAttribute('height',Math.round(1200*svg.viewBox.baseVal.height/svg.viewBox.baseVal.width))
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg.outerHTML],{type:'image/svg+xml'}));a.download='方寸-'+W+'x'+H+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+let url=new URL(location.href),mode=Math.max(0,['A','B','C'].indexOf(url.searchParams.get('variant')))
+function switchMode(n){
+mode=(mode+n+3)%3;let key='ABC'[mode];document.body.className=key
+$('variant').textContent=key+' · '+['家具库','尺寸清单','全景画布'][mode]
+$('details').open=mode===1
+url.searchParams.set('variant',key);history.replaceState(null,'',url);autosave()
+}
+$('prev').onclick=()=>switchMode(-1);$('next').onclick=()=>switchMode(1)
+// 平面图和清单使用物件编号，立面和 3D 复用左键拾取结果，避免点到前方柜子却修改柜后的插座。
+const quick=$('quick')
+let hold=null
+function cancelHold(){
+clearTimeout(hold?.timer)
+hold=null
+}
+function dismissQuick(){
+cancelHold()
+if(quick.matches(':popover-open'))quick.hidePopover()
+}
+// 在物件重新绘制、捕获指针之前收起菜单。例如右键沙发后按下茶几，旧菜单在按下瞬间就关闭。
+document.addEventListener('pointerdown',e=>{
+if(!quick.contains(e.target))dismissQuick()
+},true)
+for(let surface of [board,canvas,$('list')]){
+function targetIndex(e){
+return surface===canvas?pickItem(e):Number(e.target.closest('[data-j]')?.dataset.j)
+}
+surface.oncontextmenu=e=>{
+if(e.pointerType==='touch'||hold){e.preventDefault();return}
+if(measuring||erasing)return
+let j=targetIndex(e)
+if(!F[j]||drag||orbit)return
+e.preventDefault()
+showQuick(j,e.clientX,e.clientY,true)
+}
+surface.addEventListener('pointerdown',e=>{
+if(walkPicking||erasing||measuring||e.pointerType!=='touch'||!e.isPrimary||drag||orbit)return
+let j=targetIndex(e)
+if(!F[j])return
+let {pointerId,clientX,clientY}=e
+hold={pointerId,clientX,clientY,timer:setTimeout(()=>{
+cancelHold()
+// 长按成立后结束本次拖动或旋转，松手时不再移动物件或改选。
+drag=null;orbit=null
+showQuick(j,clientX,clientY)
+},500)}
+},true)
+}
+// 手指在 8 像素内的抖动不改变厘米坐标，超出后交回原有拖动逻辑。
+document.addEventListener('pointermove',e=>{
+if(e.pointerId!==hold?.pointerId)return
+if(Math.hypot(e.clientX-hold.clientX,e.clientY-hold.clientY)>8)cancelHold()
+else e.stopPropagation()
+},true)
+for(let type of ['pointerup','pointercancel','lostpointercapture']){
+document.addEventListener(type,e=>{if(e.pointerId===hold?.pointerId)cancelHold()},true)
+}
+window.addEventListener('blur',dismissQuick)
+function showQuick(j,x,y,fromMouse=false){
+idx=j;render()
+let f=cur()
+quick.innerHTML='<b>'+escapeName(nameOf(f))+'</b><small>'+[f.w,f.h,f.height].join(' × ')+' cm</small>'
+function action(label,run,keepOpen=false){
+let button=document.createElement('button')
+button.textContent=label
+button.onclick=()=>{
+if(!keepOpen||cur()!==f)quick.hidePopover()
+if(cur()===f)run()
+}
+quick.append(button)
+}
+function edit(id){
+let input=$(id)
+input.scrollIntoView({block:'center'});input.focus();input.select()
+}
+if(f.k===29){
+action('修改别名',()=>edit('blockTitle'))
+action('更换颜色',()=>$('blockColor').click())
+}
+if(f.k===19)action('调整抽屉数量',()=>edit('drawerCount'))
+if(f.tv)action('调整电视',()=>edit('tvW'))
+else if(special(f))action('重新设计',()=>$('editDesign').click())
+else action('修改尺寸',()=>edit('fw'))
+if(mounted(f)){
+action('调整沿墙位置',()=>edit('offset'))
+if(view!=='elev')action('查看所在墙面',()=>changeView('elev'))
+}else action('旋转 90°',()=>$('rotate').click(),fromMouse)
+if(f.k===21){
+// 例如 LI 切换铰链后为 RI，切换内外开后为 LO，沿用属性栏的撤销和保存逻辑。
+function swing(value){$('swing').value=value;$('swing').dispatchEvent(new Event('change'))}
+let [hinge,direction]=f.swing
+action(hinge==='L'?'改为右铰链':'改为左铰链',()=>swing((hinge==='L'?'R':'L')+direction))
+action(direction==='I'?'改为向外开':'改为向内开',()=>swing(hinge+(direction==='I'?'O':'I')))
+}
+if(!$('z').disabled)action(f.k===22?'调整窗台高度':'调整离地高度',()=>edit('z'))
+action('复制',()=>$('copy').click())
+action('删除',()=>$('del').click())
+quick.showPopover()
+quick.style.left=clamp(x,innerWidth-quick.offsetWidth-6)+'px'
+quick.style.top=clamp(y,innerHeight-quick.offsetHeight-6)+'px'
+quick.querySelector('button').focus({preventScroll:true})
+}
+quick.onkeydown=e=>{
+if(!['ArrowDown','ArrowUp'].includes(e.key))return
+e.preventDefault()
+let buttons=[...quick.querySelectorAll('button')]
+buttons[(buttons.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
+}
+window.addEventListener('resize',dismissQuick)
+document.onkeydown=e=>{
+if(walkPicking&&e.key==='Escape'){walkPicking=null;board.style.cursor='';draw();return}
+if(erasing&&e.key==='Escape'){erasing=false;draw();return}
+if(measuring&&e.key==='Escape'){setMeasuring(false);return}
+if(quick.matches(':popover-open')){if(e.key==='Escape'||e.key==='Tab')dismissQuick();return}
+if($('rackDialog').open||deskDialog.open||studio.open||library.open||editor.open||e.target.matches('input,select,textarea,[contenteditable]')||drag||orbit||e.isComposing||e.metaKey)return
+// macOS Option+D 可能产生特殊字符，以物理按键 KeyD 识别 Alt 微调。
+if(cur()&&Object.hasOwn(moves,e.code)){
+e.preventDefault();nudge(e.code,e.ctrlKey?1:e.altKey?5:e.shiftKey?30:10);return
+}
+if(e.ctrlKey||e.altKey)return
+if(e.key==='ArrowRight'||e.key==='ArrowLeft')switchMode(e.key==='ArrowRight'?1:-1)
+if(cur()&&e.key.toLowerCase()==='r')$('rotate').click()
+if(cur()&&e.key==='Delete')$('del').click()
+}
+// 自动草稿与命名方案分别存放。例如加载“书房 A”后移动书桌，刷新只恢复移动后的草稿，A 仍保留原位置。
+const prefix='fangcun.v1.',draftKey=prefix+'draft',planPrefix=prefix+'plan.',library=$('library')
+let ready=false,lastDraft='',activeName='',recoveryError=false
+function capture(){
+return {layout:JSON.parse(snapshot()),view,yaw,pitch,zoom,sideIndex,range:$('range').value,
+walkOn,walkEnds,walkBody,showPairs,grid:$('grid').classList.contains('active'),snap:$('snap').classList.contains('active'),mode,name:activeName}
+}
+function readPlan(key){
+let data=JSON.parse(localStorage.getItem(key))
+if(!data||!Array.isArray(data.layout))throw Error()
+let [w,h,items,selected,outline,t,annotations=[],floor=0,hidden=[]]=data.layout
+if(!Array.isArray(hidden)||!hidden.every(key=>typeof key==='string'&&/^\d+-\d+$/.test(key)))throw Error()
+if(!Array.isArray(annotations)||!annotations.every(m=>Array.isArray(m)&&m.length===4&&m.every(n=>Number.isFinite(n)&&n>=0&&n<=5000))||!Number.isInteger(floor)||floor<0||floor>300)throw Error()
+const decimal=(n,min=0)=>Number.isFinite(n)&&n>=min&&n<=5000&&cm(n)===n
+const integer=(n,min=1,max=5000)=>Number.isInteger(n)&&n>=min&&n<=max
+if(![w,h,t].every(n=>integer(n))||!Array.isArray(items)||!integer(selected,-1,items.length-1))throw Error()
+if(outline!==null&&(!Array.isArray(outline)||!outline.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>integer(n,0)))||
+ !closed(outline)||check(outline)||box(outline).join()!==[0,0,w,h].join()))throw Error()
+for(let f of items){
+if(!f||(f.k===19&&f.drawers!==undefined&&!integer(f.drawers,1,20))||(f.k===29&&f.color!==undefined&&!validColor(f.color))||(f.k===29&&f.title!==undefined&&(typeof f.title!=="string"||f.title.length>24))||!integer(f.k,0,catalogue.length-1)||![f.w,f.h,f.height].every(n=>[23,27,28,29,30].includes(f.k)?decimal(n,1):integer(n))||
+ (f.tv!==undefined&&(!isRack(f)||!f.tv||!decimal(f.tv.baseW,1)||!decimal(f.tv.baseT,1)||
+ ![f.tv.w,f.tv.h,f.tv.height].every(v=>integer(v))||!integer(f.tv.bottom,0)||tvIssue(f.k,f.h,f.tv)||
+ tvSize(f.tv).w!==f.w||tvSize(f.tv).height!==f.height))||
+ (special(f)&&(!validDesign(f.k,f.spec)||(f.k===27&&deskError({...pcDefaults,...f.spec}))||boxIssue(f.k,f.spec)||dimensions(f.k,f.spec).join()!==[f.w,f.h,f.height].join()))||
+ (f.k===21&&(!Object.hasOwn(swingNames,f.swing)||f.z!==0))||
+ ![f.x,f.y].every(n=>decimal(n,-5000))||!integer(f.z,-5000)||![0,90,180,270].includes(f.a)||
+ (f.k===10&&!integer(f.depth,1,Math.min(f.w,f.h)-1))||
+ (mounted(f)&&(!integer(f.wall,0,outline?outline.length-2:3)||!decimal(f.offset))))throw Error()
+}
+if(!['plan','three','elev'].includes(data.view)||!Number.isFinite(data.yaw)||!(data.pitch>=.08&&data.pitch<=1.52)||
+ !(data.zoom>=.45&&data.zoom<=3)||!integer(data.mode,0,2)||!integer(data.sideIndex,0,Number.MAX_SAFE_INTEGER)||
+ !['100','-1','5000'].includes(data.range)||typeof data.name!=='string')throw Error()
+return data
+}
+function restore(data){
+;[W,H,F,idx,room,ceiling,marks,tile,hiddenPairs=[]]=data.layout
+marks??=[];tile??=0
+activeName=data.name;yaw=data.yaw;pitch=data.pitch;zoom=data.zoom;sideIndex=data.sideIndex
+walkOn=data.walkOn===true
+walkBody=Number.isInteger(data.walkBody)&&data.walkBody>=30&&data.walkBody<=120?data.walkBody:50
+walkEnds=Array.isArray(data.walkEnds)&&data.walkEnds.length===2&&data.walkEnds.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite))?data.walkEnds:[]
+showPairs=data.showPairs===true;$('pairScope').value='all'
+$('range').value=data.range
+for(let key of ['grid','snap'])$(key).classList.toggle('active',data[key])
+mode=data.mode;view=data.view;switchMode(0);changeView(data.view,true)
+}
+function report(text,warning=false){
+$('autosaved').textContent=text;$('autosaved').style.color=warning?'#aa3821':'#126854'
+$('plans').title=(activeName?'当前方案「'+activeName+'」 · ':'')+text
+}
+function autosave(){
+if(!ready||drag||orbit||recoveryError)return
+let value=JSON.stringify(capture())
+if(value===lastDraft)return
+try{
+localStorage.setItem(draftKey,value)
+lastDraft=value;report('草稿已自动保存')
+}catch{report('草稿未保存，请检查浏览器存储',true)}
+}
+function showLibrary(){
+let list=$('savedRows');list.replaceChildren()
+try{
+let keys=Object.keys(localStorage).filter(k=>k.startsWith(planPrefix))
+let rows=keys.map(key=>{
+try{return {key,data:readPlan(key)}}catch{return {key}}
+}).sort((a,b)=>(b.data?.time||0)-(a.data?.time||0))
+if(!rows.length)list.textContent='还没有命名方案，输入名称即可保存当前布局。'
+for(let {key,data} of rows){
+let name=key.slice(planPrefix.length),row=document.createElement('div')
+row.className='row entry'
+row.innerHTML='<div><b></b><small></small></div><button>加载</button><button>复制</button><button>删除</button>'
+row.querySelector('b').textContent=name
+let [load,copy,remove]=row.querySelectorAll('button')
+load.disabled=copy.disabled=!data
+row.querySelector('small').textContent=data?new Date(data.time).toLocaleString('zh-CN',{hour12:false})+' · '+data.layout[2].length+' 件 · '+data.layout[0]+' × '+data.layout[1]+' cm':'记录损坏，无法加载'
+load.onclick=()=>{
+try{
+let saved=readPlan(key)
+if(lastDraft!==JSON.stringify(capture())&&!confirm('当前草稿未自动保存，仍要加载吗？'))return
+remember(capture());recoveryError=false;restore(saved);library.close()
+}catch{$('feedback').textContent='加载失败，请重新打开方案列表检查记录。'}
+}
+copy.onclick=()=>{
+try{
+// 复制列表中的已保存版本。例如画布另有未保存调整，复制 A 仍以 A 的存档为准。
+let saved=readPlan(key),number=1,newName
+do{
+let suffix=number===1?' 副本':' 副本 '+number
+newName=name.slice(0,48-suffix.length)+suffix
+number++
+}while(localStorage.getItem(planPrefix+newName)!==null)
+localStorage.setItem(planPrefix+newName,JSON.stringify({...saved,name:newName,time:Date.now()}))
+showLibrary();$('feedback').textContent='已复制为「'+newName+'」，点击加载后编辑副本。'
+}catch{$('feedback').textContent='复制失败，请检查原方案及浏览器存储空间。'}
+}
+remove.onclick=()=>{
+if(!confirm('删除方案「'+name+'」？当前画面保持不变，删除的记录无法恢复。'))return
+try{
+localStorage.removeItem(key)
+if(activeName===name){activeName='';$('planName').value='';autosave()}
+showLibrary();$('feedback').textContent='已删除「'+name+'」'
+}catch{$('feedback').textContent='删除失败，浏览器存储不可用。'}
+}
+list.append(row)
+}
+}catch{list.textContent='无法读取方案，请检查浏览器是否允许本地存储。'}
+}
+$('plans').onclick=()=>{
+$('planName').value=activeName;$('feedback').textContent=$('autosaved').textContent
+showLibrary();library.showModal();$('planName').select()
+}
+$('closeLibrary').onclick=()=>library.close()
+$('saveForm').onsubmit=e=>{
+e.preventDefault()
+let name=$('planName').value.trim(),key=planPrefix+name
+if(!name){$('feedback').textContent='请输入方案名称。';return}
+try{
+if(localStorage.getItem(key)!==null&&!confirm('覆盖「'+name+'」原来的布局？输入新名称可以另存为一套方案。'))return
+localStorage.setItem(key,JSON.stringify({...capture(),name,time:Date.now()}))
+activeName=name;recoveryError=false;autosave();showLibrary()
+$('feedback').textContent='已保存「'+name+'」'
+}catch{$('feedback').textContent='保存失败，请检查浏览器存储权限和剩余空间。'}
+}
+function start(){
+let data
+try{if(localStorage.getItem(draftKey)!==null)data=readPlan(draftKey)}
+catch{recoveryError=true;report('草稿读取失败，请另存方案',true)}
+if(data){
+restore(data);lastDraft=JSON.stringify(capture());report('已恢复上次布局')
+}else{render();switchMode(0)}
+ready=true;autosave()
+}
+window.addEventListener('pagehide',()=>{
+// 直接刷新时，最后输入的尺寸可能还没触发 change，例如刚将层高改为 295。
+let field=document.activeElement
+if(field?.matches('article input[type=number]')&&field.validity.valid&&field.value!=='')field.blur()
+autosave()
+})
+start()
+</script></html>
