@@ -113,8 +113,10 @@ section{position:relative}@media(max-width:760px){section{position:sticky}#ancho
 #board.erasing [data-pair]:hover,#board.erasing [data-label]:hover{opacity:.5}
 #walkBar{padding:6px 12px;background:#ffffffeb;display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;font-size:12px}
 #walkBar button,#walkBar input{padding:5px 7px;margin:0;font-size:12px}#walkBar input{width:58px;display:inline}
-#walkBar label{flex:none}#walkLegend{border-top:5px solid;border-image:linear-gradient(90deg,#c7313e,#e69715,#089269) 1;padding-top:3px}
-@media(max-width:760px){section:has(#walkBar:not([hidden])){height:64dvh}#walkBar{gap:4px;padding:4px}}
+#walkBar label{flex:none}#walkLegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}#walkLegend span:before{content:"";display:inline-block;width:15px;height:10px;border-radius:3px;background:var(--band);margin-right:4px}
+@media(max-width:760px){section:has(#walkBar:not([hidden])){height:68dvh}
+#floorControl{flex:none;white-space:nowrap}#planTools{justify-content:center}#planTools #tile{width:45px;padding:5px}#planTools button{padding:6px 4px}
+#walkLegend{gap:4px 8px;font-size:11px}#walkLegend span:before{width:10px;height:8px}#walkBar small{display:none}#walkBar{gap:4px;padding:4px}}
 </style>
 <header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#126854"/><path d="M8 25V9H25V25H18V18H8M18 9V14" fill="none" stroke="white" stroke-width="2.3"/></svg><strong>方寸</strong><span>家具摆放模拟器</span><i></i><small id="autosaved" role="status"></small><button id="special">特殊设计</button><button id="plans">我的方案</button><button id="walls">逐段画墙</button><button id="undo">↶ 撤销</button><button id="clearAll">清空</button><button class="primary" id="save">↓ 导出平面图</button></header>
 <main><aside><h2>家具库</h2><div class="libraryFilters"><input id="search" type="search" aria-label="搜索家具" placeholder="搜索家具，如 空调、柜"><select id="category" aria-label="家具分类"></select><small id="found" role="status"></small></div><p>点击添加 · 宽 × 深 × 高 (cm)</p><div id="catalog"></div></aside>
@@ -122,7 +124,7 @@ section{position:relative}@media(max-width:760px){section{position:sticky}#ancho
 <b id="area"></b><div id="threeTools" hidden class="row"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="resetCam">复位</button></div>
 <div id="elevTools" hidden class="row"><select id="side" aria-label="立面墙段"></select><select id="range" aria-label="家具离墙距离"><option value="100">离墙 ≤ 1 米</option><option value="-1">只看墙面</option><option value="5000">全部距离</option></select></div>
 <div id="planTools" class="row"><button id="allGaps" aria-pressed="false">全部间距</button><button id="ruler">尺子标注</button><label id="floorControl">方砖边长<input id="tile" type="number" min="0" max="300" step="1" value="0" list="tileSizes" aria-label="方地砖边长"><span>cm</span></label><datalist id="tileSizes"><option value="30"><option value="40"><option value="60"><option value="80"><option value="100"><option value="120"></datalist><button id="grid" class="active">网格 10 cm</button><button id="snap">吸附 5 cm</button></div></div>
-<div id="walkBar" hidden><button id="walkPick">选择起终点</button><button id="walkAuto">自动选点</button><label>体宽 <input type="number" min="30" max="120" id="bodyWidth" value="50"> cm</label><span id="walkLegend"></span><b id="walkMsg" role="status"></b><small>按 180 cm 身高估算，宽度为路径中心到最近障碍距离的两倍。仅供试摆。</small></div>
+<div id="walkBar" hidden><button id="walkPick">选择起终点</button><button id="walkAuto">自动选点</button><label>体宽 <input type="number" min="30" max="120" id="bodyWidth" value="50"> cm</label><span id="walkLegend"></span><b id="walkMsg" role="status"></b><small>色块按空地可容纳的最大方形边长着色，虚线为参考路线。按身高 180 cm 估算，单位 cm。</small></div>
 <div id="pairBar" hidden><select id="pairScope" aria-label="筛选物件间距"><option value="all">全部相邻间距</option></select>
 <button id="eraseGap" aria-pressed="false">删除间距线</button><button id="restoreGaps" hidden>恢复间距线</button><small>相邻净距（cm） <b style="color:#b45309">● &lt;30</b>　<b style="color:#087761">● 30～&lt;60</b>　<b style="color:#2359b2">● ≥60</b></small>
 </div><div hidden id="rulerHint"></div><small id="anchorInfo" role="status" hidden style="position:absolute;bottom:65px;left:50%;transform:translateX(-50%);background:#fffffff5;max-width:98%;width:max-content;text-align:center;padding:5px 8px;border-radius:8px;pointer-events:none"></small><svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="家具平面图"></svg>
@@ -1174,10 +1176,65 @@ return {path:path.reverse(),error:''}
 
 // 通行宽度取以路径点为中心、能容纳的最大圆直径。体宽 50 cm 时，70 cm 代表两侧各余 10 cm。
 let walkOn=false,walkEnds=[],walkBody=50,walkPicking=null,walkCache='',walkResult={path:[]}
-function walkColor(width){
-let t=Math.max(0,Math.min(1,(width-walkBody)/40))
-let a=t<.5?[199,49,62]:[230,151,21],b=t<.5?[230,151,21]:[8,146,105]
-return '#'+a.map((n,i)=>Math.round(n+(b[i]-n)*(t<.5?t*2:t*2-1)).toString(16).padStart(2,'0')).join('')
+// 沿墙角和家具边缘切分空地，不用寻路网格近似净距。例如茶几 y=155、沙发下沿 y=110，整段缝隙都是 45 cm。
+function walkZones(walls,boxes){
+function cuts(axis,length,max){
+return [...new Set([0,max,...walls.map(s=>s[axis]),...boxes.flatMap(b=>[b[axis],b[axis]+b[length]])])]
+.filter(n=>n>=0&&n<=max).sort((a,b)=>a-b)
+}
+let xs=cuts('x','w',W),ys=cuts('y','h',H),cols=xs.length-1,rows=ys.length-1
+// 逐行累计每列向上的连续空高。单调栈枚举以当前行为底的空矩形，按较短边更新覆盖范围。
+// 例如绿植左边余 40 cm、上方余 30 cm，斜对角只能容纳 40 cm 方块，不能按整间房宽度算。
+let spans=new Float64Array(cols*rows),tops=new Int32Array(cols)
+for(let j=0;j<rows;j++){
+let y=(ys[j]+ys[j+1])/2
+let edges=walls.filter(s=>s.vertical&&y>=s.y&&y<s.y+s.len).map(s=>s.x).sort((a,b)=>a-b)
+let blocks=boxes.filter(b=>y>=b.y&&y<b.y+b.h)
+let edge=0,stack=[]
+for(let i=0;i<=cols;i++){
+// 最后一列视为障碍，收尾一直延伸到右墙的空矩形。
+let top=j+1
+if(i<cols){
+let x=(xs[i]+xs[i+1])/2
+while(edge<edges.length&&edges[edge]<=x)edge++
+if(!(edge%2)||blocks.some(b=>x>=b.x&&x<b.x+b.w))tops[i]=j+1
+top=tops[i]
+}
+let left=i
+while(stack.length&&stack.at(-1).top<top){
+let prev=stack.pop()
+left=prev.left
+let width=cm(Math.min(xs[i]-xs[left],ys[j+1]-ys[prev.top]))
+for(let k=prev.top;k<=j;k++)for(let col=left;col<i;col++){
+let n=k*cols+col
+if(width>spans[n])spans[n]=width
+}
+}
+if(top<=j&&stack.at(-1)?.top!==top)stack.push({left,top})
+}
+}
+// 合并相邻同宽色块，减少 SVG 接缝和重复的尺寸标注。
+let zones=[],above=new Map()
+for(let j=0;j<rows;j++){
+let row=new Map()
+for(let i=0;i<cols;){
+let width=spans[j*cols+i],x=xs[i++]
+if(!width)continue
+while(i<cols&&spans[j*cols+i]===width)i++
+let key=[x,xs[i],width].join(),zone=above.get(key)
+if(!zone){zone={x,y:ys[j],w:xs[i]-x,width};zones.push(zone)}
+zone.h=ys[j+1]-zone.y
+row.set(key,zone)
+}
+above=row
+}
+return zones
+}
+const walkBands=[
+['#f79885','#a34234','不足'],['#ffce69','#95600b','较挤'],
+['#9de2c9','#216254','可通过'],['#4dc39e','#186952','宽松']]
+function walkBand(width){
+return walkBands[width<walkBody?0:width<walkBody+20?1:width<walkBody+40?2:3]
 }
 function walkObstacles(){
 return F.flatMap(f=>{
@@ -1198,38 +1255,37 @@ $('walkBar').hidden=!walkOn||view==='elev'
 if($('walkBar').hidden)return
 $('bodyWidth').value=walkBody
 $('walkPick').textContent=walkPicking?'取消选点':'选择起终点'
-$('walkLegend').textContent='＜'+walkBody+' 不足　'+walkBody+'～'+(walkBody+20)+' 较挤　≥'+(walkBody+40)+' 宽松'
-let walls=sides(),boxes=walkObstacles(),key=JSON.stringify([W,H,walls,boxes,walkEnds])
+let ranges=['＜'+walkBody,walkBody+'–'+(walkBody+19),(walkBody+20)+'–'+(walkBody+39),'≥'+(walkBody+40)]
+$('walkLegend').innerHTML=walkBands.map(([color,,label],i)=>'<span style="--band:'+color+'">'+label+' '+ranges[i]+'</span>').join('')
+let walls=sides(),boxes=walkObstacles(),key=JSON.stringify([W,H,walls,boxes,walkEnds,walkBody])
 if(key!==walkCache){
 walkResult=walkRoute(W,H,walls,boxes,walkEnds)
 walkCache=key
-let path=walkResult.path
-if(path.length){
-let narrow=path.reduce((a,b)=>a[2]<=b[2]?a:b)
-walkResult.labels=[narrow]
-for(let fraction of [.25,.5,.75]){
-let pt=path[Math.floor(path.length*fraction)]
-if(walkResult.labels.every(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])>Math.max(W,H)*.17))walkResult.labels.push(pt)
+let d=Math.max(W,H)/480,labels=[],zones=walkZones(walls,boxes)
+// 优先标注瓶颈。开阔区只选能摆下标签的大块空地，避免一排数字盖住家具。
+function priority(z){return Math.min(z.width,walkBody+40)}
+walkResult.zones=zones
+walkResult.labels=labels
+for(let z of zones.sort((a,b)=>priority(a)-priority(b)||b.w*b.h-a.w*a.h)){
+let x=z.x+z.w/2,y=z.y+z.h/2
+if(z.w<46*d||z.h<22*d||z.width>Math.max(z.w,z.h)||labels.some(([u,v,width])=>width===z.width||Math.abs(x-u)<60*d&&Math.abs(y-v)<32*d))continue
+labels.push([x,y,z.width])
+if(labels.length===7)break
 }
 }
-}
-let msg=$('walkMsg'),min=walkResult.path.length?walkResult.labels[0][2]:0
-msg.textContent=walkPicking?(walkPicking.length?'请点终点':'请点室内起点'):(walkEnds.length?'自选路线':'示例路线')+' · '+(walkResult.error||('最窄约 '+cm(min)+' cm · '+(min<walkBody?'通道窄于体宽':min<walkBody+20?'较挤':min<walkBody+40?'可通过':'宽松')))
+let msg=$('walkMsg'),min=walkResult.path.reduce((n,p)=>Math.min(n,p[2]),Infinity)
+msg.textContent=walkPicking?(walkPicking.length?'请点终点':'请点室内起点'):(walkEnds.length?'自选路线':'示例路线')+' · '+(walkResult.error||('最窄约 '+cm(min)+' cm · '+walkBand(min)[2]))
 msg.style.color=walkPicking?'#126854':min<walkBody?'#ae2836':'#245445'
 }
-function walkPlan(d){
-let html='<g pointer-events="none" id="walkPath">',path=walkPicking||walkResult.path
-for(let i=1;i<path.length;i++){
-let [x,y,w]=path[i-1],[u,v]=path[i]
-html+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+walkColor(w)+'" stroke-linecap="round" stroke-width="'+7*d+'"/>'
+function walkPlan(d,clean){
+let path=walkPicking||walkResult.path,html='<g pointer-events="none" id="walkPath">'
+if(path.length>1){
+html+='<polyline points="'+path.map(([x,y])=>x+','+y).join(' ')+'" fill="none" stroke="#2c6458" stroke-opacity=".48" stroke-width="'+1.1*d+'" stroke-dasharray="'+3*d+' '+4.5*d+'" stroke-linecap="round"/>'
 }
-function badge(x,y,t,c,width){
-return '<g transform="translate('+x+' '+y+') scale('+d+')">'+rect(-width/2,-8,width,16,7,c,'white')+'<text text-anchor="middle" dominant-baseline="central" font-family="system-ui" font-size="10" font-weight="600" fill="white">'+t+'</text></g>'
-}
-if(path.length){
-if(!walkPicking)for(let [x,y,w] of walkResult.labels)html+=badge(x,y-13*d,cm(w)+' cm',walkColor(w),48)
-html+=badge(path[0][0],path[0][1],'起','#203b36',17)
-if(path.length>1)html+=badge(path.at(-1)[0],path.at(-1)[1],'终','#203b36',17)
+for(let [x,y] of path.length>1?[path[0],path.at(-1)]:path)html+='<circle cx="'+x+'" cy="'+y+'" r="'+3.4*d+'" stroke="white" stroke-width="'+1.2*d+'" fill="#437b6d"/>'
+let small=!clean&&board.clientWidth<620
+if(!showPairs)for(let [x,y,width] of walkResult.labels){
+html+='<g transform="translate('+x+' '+y+') scale('+(small?1.6:1)*d+')">'+rect(small?-14:-22,-8,small?28:44,16,8,'#ffffffeb','none')+'<text text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="'+walkBand(width)[1]+'">'+width+(small?'':' cm')+'</text></g>'
 }
 return html+'</g>'
 }
@@ -1273,7 +1329,7 @@ let u=(x-X)*co+(y-Y)*si,v=(y-Y)*co-(x-X)*si
 return [width/2+scale*u,height/2+scale*(sp*v-cp*(z-ceiling/2)),cp*v+sp*z]
 }
 // 按扫描线填充平行四边形。每个像素只留离相机最近的面和物件编号，点击可选中前方家具。
-function face(points,color,light,id){
+function face(points,color,light,id,tint=false){
 let p=points.map(v=>project(...v)),lo=Math.max(0,Math.ceil(Math.min(...p.map(q=>q[1])))),hi=Math.min(height,Math.ceil(Math.max(...p.map(q=>q[1]))))
 let red=color>>16,green=color>>8&255,blue=color&255
 if(id>=0&&bad.has(id)){red=244;green*=.53;blue*=.52}
@@ -1293,6 +1349,8 @@ for(let x=Math.max(0,Math.ceil(l));x<Math.min(width,r);x++){
 let at=y*width+x,d=a+(x-l)*delta
 if(d<depths[at]-.0001||id>=0&&elevation&&d>limits[x]+.0001)continue
 depths[at]=d;picks[at]=id
+// 两个不透明像素逐通道取平均，保留地砖缝和木纹，避免跨通道进位。
+if(tint){pixels[at]=0xff000000|((pixels[at]&0xfefefe)+(fill&0xfefefe))>>>1;continue}
 pixels[at]=id>=0&&(x-l<ratio*.7||r-x<ratio*.7||y===lo||y===hi-1)?edge:fill
 }
 }
@@ -1391,13 +1449,16 @@ face([[x,y,.02],[x+w,y,.02],[x+w,y+h,.02],[x,y+h,.02]],0xcfb797,1,-1)
 }
 }
 if(walkOn&&!elevation){
-// 与地板共用深度缓冲，靠近镜头的家具可以遮住其后方的过道。
-let path=walkResult.path
+// 与地板共用深度缓冲，家具能够遮住后方色块和虚线。
+for(let {x,y,w,h,width} of walkResult.zones){
+face([[x,y,.05],[x+w,y,.05],[x+w,y+h,.05],[x,y+h,.05]],parseInt(walkBand(width)[0].slice(1),16),1,-1,true)
+}
+let path=walkResult.path,step=Math.max(W,H)/480,travel=0
 for(let i=1;i<path.length;i++){
-let [x,y,w]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-y)
-if(!len)continue
-let dx=(u-x)/len,dy=(v-y)/len,r=4
-face([[x-r*dy-dx,y+r*dx-dy,.1],[u-r*dy+dx,v+r*dx+dy,.1],[u+r*dy+dx,v-r*dx+dy,.1],[x+r*dy-dx,y-r*dx-dy,.1]],parseInt(walkColor(w).slice(1),16),1,-1)
+let [x,y]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-y)
+let dx=(u-x)/len,dy=(v-y)/len,r=.85*step
+if(travel%(10*step)<5*step)face([[x-r*dy,y+r*dx,.1],[u-r*dy,v+r*dx,.1],[u+r*dy,v-r*dx,.1],[x+r*dy,y-r*dx,.1]],0x2c6458,1,-1,true)
+travel+=len
 }
 }
 let visible=[]
@@ -1448,15 +1509,10 @@ ctx.strokeRect(x-f.w*scale/ratio/2,y,f.w*scale/ratio,f.height*scale/ratio)
 if(j===idx||bad.has(j)||opening(f))label(Math.max(63,Math.min(cw-63,x)),Math.max(12,y-12),nameOf(f)+(f.k===22?' 宽 '+f.w+' cm · 窗台 '+f.z:f.k===21?' '+swingNames[f.swing]+' '+f.height:' '+cm(f.z+f.height))+' cm',bad.has(j)?'#b83024':'#126854')
 }
 }
-if(walkOn&&!elevation&&walkResult.path.length){
-let path=walkResult.path
+if(walkOn&&!elevation){
 for(let [x,y,w] of walkResult.labels){
-let [u,v]=project(x,y,1)
-label(u/ratio,v/ratio-14,cm(w)+' cm',walkColor(w))
-}
-for(let pt of [path[0],path.at(-1)]){
-let [x,y]=project(pt[0],pt[1],1)
-label(x/ratio,y/ratio,pt===path[0]?'起':'终')
+let [u,v,z]=project(x,y,.05)
+if(u>=0&&u<width&&v>=0&&v<height&&depths[Math.round(v)*width+Math.round(u)]<=z+2)label(u/ratio,v/ratio,w+' cm',walkBand(w)[1])
 }
 }
 let active=visible.includes(idx)?cur():null
@@ -1698,6 +1754,11 @@ if($('grid').classList.contains('active'))s+=polygon+'fill="url(#mesh)"/>'
 s+=rect(-6*d,-6*d,W+12*d,H+12*d,2*d,'#414b47')+rect(0,0,W,H,0,'url(#floor)')
 if($('grid').classList.contains('active'))s+=rect(0,0,W,H,0,'url(#mesh)')
 }
+if(walkOn){
+s+='<g id="walkZones" pointer-events="none" opacity=".52">'
+for(let z of walkResult.zones)s+=rect(z.x,z.y,z.w,z.h,0,walkBand(z.width)[0],'none')
+s+='</g>'
+}
 let m=-24*d
 s+=L(0,m,W,m)+L(m,0,m,H)+T(W/2,m,W+' cm')+'<g transform="translate('+m+' '+H/2+') rotate(-90)">'+T(0,0,H+' cm')+'</g>'
 for(let x of [0,W])s+=L(x,m-4*d,x,m+4*d)
@@ -1710,7 +1771,7 @@ for(let p of parts(g))s+=rect(p.x-g.x,p.y-g.y,p.w,p.h,0,bad.has(j)?'#f634231f':'
 }else if(bad.has(j)||(!clean&&idx===j))s+='<rect x="-1" y="-1" width="'+(w+2)+'" height="'+(h+2)+'" rx="3" fill="'+(bad.has(j)?'#f634231f':'none')+'" stroke="'+color+'" stroke-width="'+1.8*d+'"/>'
 s+='</g>'
 }
-if(walkOn)s+=walkPlan(d)
+if(walkOn)s+=walkPlan(d,clean)
 if(showPairs)s+=pairOverlay(d)
 else if(!clean&&!walkOn){
 s+='<g pointer-events="none">'
